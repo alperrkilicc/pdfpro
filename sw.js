@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ceppdf-pro-offline-v10';
+const CACHE_NAME = 'ceppdf-pro-offline-v12';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

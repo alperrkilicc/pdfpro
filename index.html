@@ -134,7 +134,7 @@
             <div class="flex items-center gap-3">
                 <button onclick="openOfflineModal()" class="text-blue-600 dark:text-blue-400 hover:underline font-medium">Ana Ekrana Nasıl Eklenir?</button>
                 <span>•</span>
-                <span id="sw-status-text">PWA v3 Aktif</span>
+                <span id="sw-status-text">PWA v4 Aktif</span>
             </div>
         </div>
     </footer>
@@ -282,7 +282,7 @@
             pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
 
-        window.CACHE_NAME = 'ceppdf-pro-offline-v3';
+        window.CACHE_NAME = 'ceppdf-pro-offline-v4';
         window.ASSETS_TO_CACHE = [
             './',
             './index.html',
@@ -299,12 +299,11 @@
             'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'
         ];
 
-        // Service Worker Kaydı
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./sw.js').then((reg) => {
                     reg.update();
-                    document.getElementById('sw-status-text').textContent = 'Service Worker v3 Aktif';
+                    document.getElementById('sw-status-text').textContent = 'Service Worker v4 Aktif';
                 }).catch(() => {
                     forceCacheLibraries(true);
                 });
@@ -371,9 +370,6 @@
         window.addEventListener('online', updateConnectionStatus);
         window.addEventListener('offline', updateConnectionStatus);
 
-        // =====================================================================
-        // TEMA YÖNETİMİ
-        // =====================================================================
         let currentThemeMode = localStorage.getItem('ceppdf_theme') || 'system';
 
         function applyTheme() {
@@ -420,9 +416,6 @@
             if (currentThemeMode === 'system') applyTheme();
         });
 
-        // =====================================================================
-        // TÜM ARAÇLAR VERİTABANI
-        // =====================================================================
         const TOOL_CATEGORIES = [
             {
                 id: 'scan',
@@ -534,9 +527,6 @@
             }
         ];
 
-        // =====================================================================
-        // ARAYÜZ RENDER & ARAMA FİLTRELEME
-        // =====================================================================
         let activeCategoryFilter = 'all';
 
         function renderCategoriesAndTools() {
@@ -623,9 +613,6 @@
             filterTools();
         }
 
-        // =====================================================================
-        // MODAL YÖNETİMİ VE DOSYA SEÇİMİ
-        // =====================================================================
         let activeTool = null;
         let selectedFiles = [];
         let cameraStream = null;
@@ -734,9 +721,6 @@
             renderSelectedFiles();
         }
 
-        // =====================================================================
-        // ARACA ÖZEL KONTROLLER
-        // =====================================================================
         function buildToolSpecificUI(tool) {
             const container = document.getElementById('tool-specific-ui');
             container.innerHTML = '';
@@ -1017,9 +1001,6 @@
             }
         }
 
-        // =====================================================================
-        // KAMERA & BELGE TARAYICI MOTORU
-        // =====================================================================
         async function startScannerCamera() {
             try {
                 const video = document.getElementById('scanner-video');
@@ -1122,9 +1103,6 @@
             });
         }
 
-        // =====================================================================
-        // İMZA ÇİZİM TUVALİ
-        // =====================================================================
         let isDrawingSign = false;
         let signCanvas, signCtx;
 
@@ -1164,9 +1142,6 @@
             }
         }
 
-        // =====================================================================
-        // TÜM ARAÇLARIN İŞLEME MOTORU
-        // =====================================================================
         function updateProgress(percent, text) {
             const box = document.getElementById('progress-container');
             box.classList.remove('hidden');
@@ -1594,4 +1569,32 @@
                             const { width, height } = page.getSize();
                             let y = height * 0.45;
                             if (area === 'top') y = height - 90;
-                            if (area === 'bottom') y 
+                            if (area === 'bottom') y = 40;
+                            page.drawRectangle({ x: 35, y, width: width - 70, height: 45, color: rgb(0, 0, 0) });
+                        });
+                        const outBytes = await doc.save();
+                        finishWithDownload(outBytes, `Sansurlu_${file.name}`, 'application/pdf', 'Seçilen bölge siyah şeritle kapatıldı.');
+                        break;
+                    }
+
+                    case 'pdf-sign': {
+                        const bytes = await file.arrayBuffer();
+                        const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
+                        const signDataUrl = signCanvas.toDataURL('image/png');
+                        const signBytes = await fetch(signDataUrl).then(r => r.arrayBuffer());
+                        const signImg = await doc.embedPng(signBytes);
+
+                        const pages = doc.getPages();
+                        const lastPage = pages[pages.length - 1];
+                        const { width } = lastPage.getSize();
+                        lastPage.drawImage(signImg, { x: width - 210, y: 40, width: 160, height: 65 });
+
+                        const outBytes = await doc.save();
+                        finishWithDownload(outBytes, `Imzali_${file.name}`, 'application/pdf', 'İmzanız son sayfaya eklendi.');
+                        break;
+                    }
+
+                    case 'pdf-reader': {
+                        const blobUrl = URL.createObjectURL(file);
+                        updateProgress(100, 'Okuyucu hazır!');
+                        const resBox = document.getElementById('result-c

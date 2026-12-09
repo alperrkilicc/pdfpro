@@ -14,12 +14,14 @@
     <!-- PWA Manifest -->
     <link rel="manifest" href="./manifest.json">
 
-    <!-- Anında Tema Algılama (Sayfa yüklenirken titremeyi önler) -->
+    <!-- Anında Tema Algılama -->
     <script>
         (function() {
-            const saved = localStorage.getItem('ceppdf_theme') || 'system';
-            const isDark = saved === 'dark' || (saved === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-            if (isDark) document.documentElement.classList.add('dark');
+            try {
+                const saved = localStorage.getItem('ceppdf_theme') || 'system';
+                const isDark = saved === 'dark' || (saved === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                if (isDark) document.documentElement.classList.add('dark');
+            } catch (e) {}
         })();
     </script>
 
@@ -146,7 +148,7 @@
             <div class="flex items-center gap-3">
                 <button type="button" onclick="openOfflineModal()" class="text-blue-600 dark:text-blue-400 hover:underline font-medium">Çevrimdışı Kurulum & Önbellek</button>
                 <span>•</span>
-                <span id="sw-status-text">Sürüm 5.0</span>
+                <span id="sw-status-text">Sürüm 8.0</span>
             </div>
         </div>
     </footer>
@@ -294,7 +296,7 @@
             pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
 
-        const CACHE_NAME = 'ceppdf-pro-offline-v5';
+        const CACHE_NAME = 'ceppdf-pro-offline-v8';
         const ASSETS_TO_CACHE = [
             './',
             './index.html',
@@ -316,7 +318,7 @@
                 navigator.serviceWorker.register('./sw.js').then((reg) => {
                     reg.update();
                     const statusEl = document.getElementById('sw-status-text');
-                    if (statusEl) statusEl.textContent = 'Çevrimdışı PWA v5';
+                    if (statusEl) statusEl.textContent = 'Çevrimdışı PWA v8';
                 }).catch(() => {
                     forceCacheLibraries(true);
                 });
@@ -384,7 +386,10 @@
         window.addEventListener('online', updateConnectionStatus);
         window.addEventListener('offline', updateConnectionStatus);
 
-        let currentThemeMode = localStorage.getItem('ceppdf_theme') || 'system';
+        let currentThemeMode = 'system';
+        try {
+            currentThemeMode = localStorage.getItem('ceppdf_theme') || 'system';
+        } catch (e) {}
 
         function applyTheme() {
             const root = document.documentElement;
@@ -420,7 +425,9 @@
             const order = ['system', 'light', 'dark'];
             const nextIdx = (order.indexOf(currentThemeMode) + 1) % order.length;
             currentThemeMode = order[nextIdx];
-            localStorage.setItem('ceppdf_theme', currentThemeMode);
+            try {
+                localStorage.setItem('ceppdf_theme', currentThemeMode);
+            } catch (e) {}
             applyTheme();
             const names = { system: 'Cihaz Varsayılanı', light: 'Açık Tema', dark: 'Koyu Tema' };
             showToast('Tema: ' + names[currentThemeMode], 'info');
@@ -435,7 +442,7 @@
                 id: 'scan',
                 title: 'Tara (Kamera & Belge Tarayıcı)',
                 tools: [
-                    { id: 'pdf-scanner', name: 'PDF Tarayıcı (Renkli / S&B)', desc: 'Kamera veya fotoğraftan renkli, gri tonlamalı veya siyah-beyaz belge tarayıp PDF yapın.', icon: 'fa-camera', color: 'bg-blue-600', accept: 'image/*', multiple: true, isScanner: true }
+                    { id: 'pdf-scanner', name: 'PDF Tarayıcı (Akıllı Kenar Algılama)', desc: 'Kamera veya fotoğraftan kağıdı otomatik algılar, perspektifini düzeltir ve PDF yapar.', icon: 'fa-camera', color: 'bg-blue-600', accept: 'image/*', multiple: true, isScanner: true }
                 ]
             },
             {
@@ -629,7 +636,11 @@
         let activeTool = null;
         let selectedFiles = [];
         let cameraStream = null;
+        let liveDetectTimer = null;
         let scannedPages = [];
+        let cropImgObj = null;
+        let cropCorners = [];
+        let draggingCornerIdx = -1;
 
         function findToolById(id) {
             for (const cat of TOOL_CATEGORIES) {
@@ -645,6 +656,7 @@
 
             selectedFiles = [];
             scannedPages = [];
+            cropImgObj = null;
             stopCameraStream();
 
             document.getElementById('modal-icon-box').className = 'w-10 h-10 rounded-xl flex items-center justify-center text-white text-lg shadow-sm ' + activeTool.color;
@@ -744,26 +756,48 @@
                         '<div class="space-y-4">' +
                         '<div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800 space-y-3">' +
                         '<div class="flex flex-wrap items-center justify-between gap-2">' +
-                        '<span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Canlı Kamera Tarayıcı</span>' +
-                        '<div class="flex gap-2">' +
+                        '<span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Akıllı Kağıt Tarayıcı (Otomatik Kenar Algılama)</span>' +
+                        '<div class="flex flex-wrap gap-2">' +
+                        '<button type="button" onclick="document.getElementById(\'native-camera-input\').click()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm">' +
+                        '<i class="fa-solid fa-camera"></i> Telefon Kamerasıyla Çek</button>' +
                         '<button type="button" onclick="startScannerCamera()" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold flex items-center gap-1.5">' +
-                        '<i class="fa-solid fa-video"></i> Kamerayı Aç</button>' +
+                        '<i class="fa-solid fa-video"></i> Canlı Tarama</button>' +
                         '<button type="button" onclick="stopCameraStream()" class="px-3 py-1.5 rounded-lg bg-slate-300 dark:bg-slate-700 text-xs font-semibold">Durdur</button>' +
                         '</div></div>' +
+                        '<input type="file" id="native-camera-input" accept="image/*" capture="environment" class="hidden" onchange="handleNativeCameraCapture(event)">' +
                         '<div id="camera-viewport-box" class="hidden relative rounded-xl overflow-hidden bg-black aspect-[3/4] max-h-80 mx-auto">' +
-                        '<video id="scanner-video" autoplay playsinline class="w-full h-full object-cover"></video>' +
-                        '<div class="absolute inset-4 border-2 border-dashed border-white/70 rounded-lg pointer-events-none"></div>' +
+                        '<video id="scanner-video" autoplay muted playsinline class="w-full h-full object-cover"></video>' +
+                        '<canvas id="live-overlay-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>' +
+                        '<div id="live-scan-badge" class="absolute top-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/70 text-emerald-400 text-[11px] font-medium whitespace-nowrap flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Kağıt aranıyor...</div>' +
                         '<button type="button" onclick="captureScannerFrame()" class="absolute bottom-3 left-1/2 -translate-x-1/2 w-14 h-14 rounded-full bg-white border-4 border-blue-600 shadow-lg flex items-center justify-center active:scale-90 transition">' +
                         '<i class="fa-solid fa-camera text-blue-600 text-xl"></i></button></div>' +
-                        '<div class="grid grid-cols-3 gap-2 pt-1">' +
-                        '<label class="cursor-pointer"><input type="radio" name="scan-filter" value="color" checked class="peer hidden" onchange="reprocessScannedPages()">' +
-                        '<div class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 peer-checked:border-blue-600 peer-checked:bg-blue-50 dark:peer-checked:bg-blue-900/30 text-center text-xs font-semibold">' +
-                        '<i class="fa-solid fa-palette text-rose-500 block mb-1"></i> Renkli Tarama</div></label>' +
+                        
+                        '<div id="crop-editor-box" class="hidden space-y-3 bg-slate-900 p-3 rounded-xl border border-blue-500/50">' +
+                        '<div class="flex items-center justify-between text-xs text-white">' +
+                        '<span class="font-semibold text-emerald-400"><i class="fa-solid fa-crop-simple mr-1"></i> Kağıt Köşeleri Algılandı</span>' +
+                        '<button type="button" onclick="reDetectCorners()" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-blue-300 hover:bg-slate-700">Yeniden Algıla</button>' +
+                        '</div>' +
+                        '<div class="relative flex justify-center bg-black rounded-lg overflow-hidden">' +
+                        '<canvas id="crop-editor-canvas" class="max-w-full max-h-80 touch-none cursor-crosshair"></canvas>' +
+                        '</div>' +
+                        '<div class="flex gap-2">' +
+                        '<button type="button" onclick="cancelCropEditor()" class="py-2 px-3 rounded-lg bg-slate-700 text-white text-xs font-semibold">İptal</button>' +
+                        '<button type="button" onclick="confirmCropAndWarp()" class="flex-1 py-2 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow">' +
+                        '<i class="fa-solid fa-wand-magic-sparkles"></i> Kağıdı Düzelt ve Tara</button>' +
+                        '</div></div>' +
+
+                        '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">' +
+                        '<label class="cursor-pointer"><input type="radio" name="scan-filter" value="magic" checked class="peer hidden" onchange="reprocessScannedPages()">' +
+                        '<div class="p-2 rounded-xl border border-slate-300 dark:border-slate-700 peer-checked:border-blue-600 peer-checked:bg-blue-50 dark:peer-checked:bg-blue-900/30 text-center text-[11px] font-semibold">' +
+                        '<i class="fa-solid fa-wand-magic-sparkles text-blue-500 block mb-1"></i> Belge Beyazlat</div></label>' +
+                        '<label class="cursor-pointer"><input type="radio" name="scan-filter" value="color" class="peer hidden" onchange="reprocessScannedPages()">' +
+                        '<div class="p-2 rounded-xl border border-slate-300 dark:border-slate-700 peer-checked:border-blue-600 peer-checked:bg-blue-50 dark:peer-checked:bg-blue-900/30 text-center text-[11px] font-semibold">' +
+                        '<i class="fa-solid fa-palette text-rose-500 block mb-1"></i> Renkli Canlı</div></label>' +
                         '<label class="cursor-pointer"><input type="radio" name="scan-filter" value="grayscale" class="peer hidden" onchange="reprocessScannedPages()">' +
-                        '<div class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 peer-checked:border-blue-600 peer-checked:bg-blue-50 dark:peer-checked:bg-blue-900/30 text-center text-xs font-semibold">' +
+                        '<div class="p-2 rounded-xl border border-slate-300 dark:border-slate-700 peer-checked:border-blue-600 peer-checked:bg-blue-50 dark:peer-checked:bg-blue-900/30 text-center text-[11px] font-semibold">' +
                         '<i class="fa-solid fa-circle-half-stroke text-slate-500 block mb-1"></i> Gri Tonlama</div></label>' +
                         '<label class="cursor-pointer"><input type="radio" name="scan-filter" value="bw" class="peer hidden" onchange="reprocessScannedPages()">' +
-                        '<div class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 peer-checked:border-blue-600 peer-checked:bg-blue-50 dark:peer-checked:bg-blue-900/30 text-center text-xs font-semibold">' +
+                        '<div class="p-2 rounded-xl border border-slate-300 dark:border-slate-700 peer-checked:border-blue-600 peer-checked:bg-blue-50 dark:peer-checked:bg-blue-900/30 text-center text-[11px] font-semibold">' +
                         '<i class="fa-solid fa-file-contrast text-slate-900 dark:text-white block mb-1"></i> Siyah-Beyaz</div></label>' +
                         '</div></div>' +
                         '<div id="scanned-pages-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div></div>';
@@ -883,13 +917,11 @@
             if (!activeTool || selectedFiles.length === 0) return;
 
             if (activeTool.id === 'pdf-scanner') {
-                for (const file of selectedFiles) {
-                    const dataUrl = await readFileAsDataURL(file);
-                    scannedPages.push({ original: dataUrl, processed: dataUrl });
-                }
+                const file = selectedFiles[0];
                 selectedFiles = [];
                 renderSelectedFiles();
-                reprocessScannedPages();
+                const dataUrl = await readFileAsDataURL(file);
+                openDocumentCropEditor(dataUrl);
                 return;
             }
 
@@ -912,13 +944,72 @@
                     audio: false
                 });
                 video.srcObject = cameraStream;
+                video.setAttribute('playsinline', true);
+                video.muted = true;
+                await video.play();
                 viewport.classList.remove('hidden');
+                startLiveDocumentDetectionLoop();
             } catch (err) {
-                showToast('Kameraya erişilemedi. İzinleri kontrol edin veya galeriden fotoğraf seçin.', 'error');
+                stopCameraStream();
+                showToast('Canlı kamera bu pencerede kısıtlı; "Telefon Kamerasıyla Çek" butonunu kullanın.', 'info');
+                const nativeInput = document.getElementById('native-camera-input');
+                if (nativeInput) nativeInput.click();
+            }
+        }
+
+        async function handleNativeCameraCapture(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            event.target.value = '';
+            const dataUrl = await readFileAsDataURL(file);
+            openDocumentCropEditor(dataUrl);
+        }
+        }
+
+        function startLiveDocumentDetectionLoop() {
+            stopLiveDocumentDetectionLoop();
+            liveDetectTimer = setInterval(() => {
+                const video = document.getElementById('scanner-video');
+                const overlay = document.getElementById('live-overlay-canvas');
+                const badge = document.getElementById('live-scan-badge');
+                if (!video || !overlay || video.readyState < 2) return;
+
+                overlay.width = video.clientWidth || 300;
+                overlay.height = video.clientHeight || 400;
+                const ctx = overlay.getContext('2d');
+                ctx.clearRect(0, 0, overlay.width, overlay.height);
+
+                const corners = autoDetectDocumentCorners(video, video.videoWidth, video.videoHeight);
+                if (corners && corners.detected) {
+                    if (badge) badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Kağıt Algılandı — Çekebilirsiniz';
+                    ctx.strokeStyle = '#10b981';
+                    ctx.lineWidth = 3;
+                    ctx.fillStyle = 'rgba(16, 185, 129, 0.15)';
+                    ctx.beginPath();
+                    corners.points.forEach((pt, i) => {
+                        const x = pt.x * overlay.width;
+                        const y = pt.y * overlay.height;
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    });
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                } else {
+                    if (badge) badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span> Kağıdı kadraja yerleştirin...';
+                }
+            }, 350);
+        }
+
+        function stopLiveDocumentDetectionLoop() {
+            if (liveDetectTimer) {
+                clearInterval(liveDetectTimer);
+                liveDetectTimer = null;
             }
         }
 
         function stopCameraStream() {
+            stopLiveDocumentDetectionLoop();
             if (cameraStream) {
                 cameraStream.getTracks().forEach(track => track.stop());
                 cameraStream = null;
@@ -937,15 +1028,361 @@
             const ctx = canvas.getContext('2d');
             ctx.drawImage(video, 0, 0);
 
-            const originalDataUrl = canvas.toDataURL('image/jpeg', 0.92);
-            scannedPages.push({ original: originalDataUrl, processed: originalDataUrl });
+            const originalDataUrl = canvas.toDataURL('image/jpeg', 0.95);
+            stopCameraStream();
+            openDocumentCropEditor(originalDataUrl);
+        }
+
+        function openDocumentCropEditor(dataUrl) {
+            const img = new Image();
+            img.onload = () => {
+                cropImgObj = img;
+                const result = autoDetectDocumentCorners(img, img.width, img.height);
+                cropCorners = result.points;
+                const box = document.getElementById('crop-editor-box');
+                box.classList.remove('hidden');
+                setupCropCanvasEvents();
+                drawCropEditor();
+                if (result.detected) {
+                    showToast('Kağıt sınırları otomatik algılandı!', 'success');
+                } else {
+                    showToast('Kağıt çerçevesini köşelerden ince ayarlayabilirsiniz.', 'info');
+                }
+            };
+            img.src = dataUrl;
+        }
+
+        function reDetectCorners() {
+            if (!cropImgObj) return;
+            const result = autoDetectDocumentCorners(cropImgObj, cropImgObj.width, cropImgObj.height);
+            cropCorners = result.points;
+            drawCropEditor();
+            showToast('Kenarlar yeniden tarandı.', 'info');
+        }
+
+        function cancelCropEditor() {
+            document.getElementById('crop-editor-box').classList.add('hidden');
+            cropImgObj = null;
+        }
+
+        function autoDetectDocumentCorners(sourceEl, srcW, srcH) {
+            const procW = 220;
+            const scale = procW / srcW;
+            const procH = Math.max(40, Math.round(srcH * scale));
+
+            const c = document.createElement('canvas');
+            c.width = procW;
+            c.height = procH;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(sourceEl, 0, 0, procW, procH);
+            const data = ctx.getImageData(0, 0, procW, procH).data;
+
+            const score = new Float32Array(procW * procH);
+            let centerScoreSum = 0;
+            let centerCount = 0;
+
+            for (let y = 0; y < procH; y++) {
+                for (let x = 0; x < procW; x++) {
+                    const i = y * procW + x;
+                    const idx = i * 4;
+                    const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+                    const maxC = Math.max(r, g, b);
+                    const minC = Math.min(r, g, b);
+                    const sat = maxC === 0 ? 0 : (maxC - minC) / maxC;
+                    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+
+                    const paperLikeness = lum * (1 - sat * 0.65);
+                    score[i] = paperLikeness;
+
+                    if (x > procW * 0.3 && x < procW * 0.7 && y > procH * 0.3 && y < procH * 0.7) {
+                        centerScoreSum += paperLikeness;
+                        centerCount++;
+                    }
+                }
+            }
+
+            const centerAvg = centerScoreSum / Math.max(1, centerCount);
+            const threshold = centerAvg * 0.80;
+
+            const visited = new Uint8Array(procW * procH);
+            const startX = Math.floor(procW / 2);
+            const startY = Math.floor(procH / 2);
+            const queue = [startY * procW + startX];
+            visited[startY * procW + startX] = 1;
+
+            const paperPoints = [];
+            let head = 0;
+            while (head < queue.length) {
+                const curr = queue[head++];
+                const cx = curr % procW;
+                const cy = (curr - cx) / procW;
+                paperPoints.push({ x: cx, y: cy });
+
+                const neighbors = [curr - 1, curr + 1, curr - procW, curr + procW];
+                for (let n = 0; n < 4; n++) {
+                    const nb = neighbors[n];
+                    if (nb >= 0 && nb < procW * procH && !visited[nb]) {
+                        const nx = nb % procW;
+                        if (Math.abs(nx - cx) <= 1 && score[nb] >= threshold) {
+                            visited[nb] = 1;
+                            queue.push(nb);
+                        }
+                    }
+                }
+            }
+
+            const areaRatio = paperPoints.length / (procW * procH);
+            if (areaRatio > 0.10 && areaRatio < 0.94) {
+                let tl = paperPoints[0], tr = paperPoints[0], br = paperPoints[0], bl = paperPoints[0];
+                let minSum = Infinity, maxSum = -Infinity, minDiff = Infinity, maxDiff = -Infinity;
+
+                for (let i = 0; i < paperPoints.length; i++) {
+                    const p = paperPoints[i];
+                    const sum = p.x + p.y;
+                    const diff = p.x - p.y;
+                    if (sum < minSum) { minSum = sum; tl = p; }
+                    if (sum > maxSum) { maxSum = sum; br = p; }
+                    if (diff > maxDiff) { maxDiff = diff; tr = p; }
+                    if (diff < minDiff) { minDiff = diff; bl = p; }
+                }
+
+                return {
+                    detected: true,
+                    points: [
+                        { x: Math.max(0.01, tl.x / procW), y: Math.max(0.01, tl.y / procH) },
+                        { x: Math.min(0.99, tr.x / procW), y: Math.max(0.01, tr.y / procH) },
+                        { x: Math.min(0.99, br.x / procW), y: Math.min(0.99, br.y / procH) },
+                        { x: Math.max(0.01, bl.x / procW), y: Math.min(0.99, bl.y / procH) }
+                    ]
+                };
+            }
+
+            return {
+                detected: false,
+                points: [
+                    { x: 0.12, y: 0.10 },
+                    { x: 0.88, y: 0.10 },
+                    { x: 0.88, y: 0.90 },
+                    { x: 0.12, y: 0.90 }
+                ]
+            };
+        }
+
+        function drawCropEditor() {
+            const canvas = document.getElementById('crop-editor-canvas');
+            if (!canvas || !cropImgObj) return;
+
+            const maxW = 480;
+            const scale = Math.min(1, maxW / cropImgObj.width);
+            canvas.width = Math.round(cropImgObj.width * scale);
+            canvas.height = Math.round(cropImgObj.height * scale);
+
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(cropImgObj, 0, 0, canvas.width, canvas.height);
+
+            ctx.save();
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+            ctx.beginPath();
+            ctx.rect(0, 0, canvas.width, canvas.height);
+            ctx.moveTo(cropCorners[0].x * canvas.width, cropCorners[0].y * canvas.height);
+            for (let i = 3; i >= 0; i--) {
+                ctx.lineTo(cropCorners[i].x * canvas.width, cropCorners[i].y * canvas.height);
+            }
+            ctx.closePath();
+            ctx.fill('evenodd');
+            ctx.restore();
+
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            cropCorners.forEach((pt, idx) => {
+                const px = pt.x * canvas.width;
+                const py = pt.y * canvas.height;
+                if (idx === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            });
+            ctx.closePath();
+            ctx.stroke();
+
+            cropCorners.forEach((pt, idx) => {
+                const px = pt.x * canvas.width;
+                const py = pt.y * canvas.height;
+                ctx.beginPath();
+                ctx.arc(px, py, 13, 0, Math.PI * 2);
+                ctx.fillStyle = draggingCornerIdx === idx ? '#3b82f6' : '#10b981';
+                ctx.fill();
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = '#ffffff';
+                ctx.stroke();
+            });
+        }
+
+        function setupCropCanvasEvents() {
+            const canvas = document.getElementById('crop-editor-canvas');
+            if (!canvas) return;
+
+            const getNormCoords = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return {
+                    x: Math.min(1, Math.max(0, (clientX - rect.left) / rect.width)),
+                    y: Math.min(1, Math.max(0, (clientY - rect.top) / rect.height))
+                };
+            };
+
+            const onDown = (e) => {
+                const pos = getNormCoords(e);
+                let minDist = 0.08;
+                draggingCornerIdx = -1;
+                cropCorners.forEach((pt, idx) => {
+                    const d = Math.hypot(pt.x - pos.x, pt.y - pos.y);
+                    if (d < minDist) {
+                        minDist = d;
+                        draggingCornerIdx = idx;
+                    }
+                });
+                if (draggingCornerIdx !== -1) e.preventDefault();
+            };
+
+            const onMove = (e) => {
+                if (draggingCornerIdx === -1) return;
+                e.preventDefault();
+                const pos = getNormCoords(e);
+                cropCorners[draggingCornerIdx] = pos;
+                drawCropEditor();
+            };
+
+            const onUp = () => {
+                draggingCornerIdx = -1;
+                drawCropEditor();
+            };
+
+            canvas.onmousedown = onDown;
+            canvas.onmousemove = onMove;
+            window.onmouseup = onUp;
+            canvas.ontouchstart = onDown;
+            canvas.ontouchmove = onMove;
+            canvas.ontouchend = onUp;
+        }
+
+        function confirmCropAndWarp() {
+            if (!cropImgObj) return;
+            const W = cropImgObj.width;
+            const H = cropImgObj.height;
+
+            const srcPts = cropCorners.map(p => ({ x: p.x * W, y: p.y * H }));
+            const topW = Math.hypot(srcPts[1].x - srcPts[0].x, srcPts[1].y - srcPts[0].y);
+            const botW = Math.hypot(srcPts[2].x - srcPts[3].x, srcPts[2].y - srcPts[3].y);
+            const leftH = Math.hypot(srcPts[3].x - srcPts[0].x, srcPts[3].y - srcPts[0].y);
+            const rightH = Math.hypot(srcPts[2].x - srcPts[1].x, srcPts[2].y - srcPts[1].y);
+
+            let outW = Math.round(Math.max(topW, botW));
+            let outH = Math.round(Math.max(leftH, rightH));
+            if (outW > 1800) {
+                const ratio = 1800 / outW;
+                outW = 1800;
+                outH = Math.round(outH * ratio);
+            }
+
+            const srcCanvas = document.createElement('canvas');
+            srcCanvas.width = W;
+            srcCanvas.height = H;
+            const srcCtx = srcCanvas.getContext('2d');
+            srcCtx.drawImage(cropImgObj, 0, 0);
+            const srcData = srcCtx.getImageData(0, 0, W, H).data;
+
+            const dstCanvas = document.createElement('canvas');
+            dstCanvas.width = outW;
+            dstCanvas.height = outH;
+            const dstCtx = dstCanvas.getContext('2d');
+            const dstImgData = dstCtx.createImageData(outW, outH);
+            const dstData = dstImgData.data;
+
+            const Hmat = computeHomography(
+                [{ x: 0, y: 0 }, { x: outW, y: 0 }, { x: outW, y: outH }, { x: 0, y: outH }],
+                srcPts
+            );
+
+            for (let y = 0; y < outH; y++) {
+                for (let x = 0; x < outW; x++) {
+                    const denom = Hmat[6] * x + Hmat[7] * y + 1;
+                    const sx = (Hmat[0] * x + Hmat[1] * y + Hmat[2]) / denom;
+                    const sy = (Hmat[3] * x + Hmat[4] * y + Hmat[5]) / denom;
+
+                    const x0 = Math.floor(sx);
+                    const y0 = Math.floor(sy);
+                    const dstIdx = (y * outW + x) * 4;
+
+                    if (x0 >= 0 && x0 < W - 1 && y0 >= 0 && y0 < H - 1) {
+                        const dx = sx - x0;
+                        const dy = sy - y0;
+                        const w00 = (1 - dx) * (1 - dy);
+                        const w10 = dx * (1 - dy);
+                        const w01 = (1 - dx) * dy;
+                        const w11 = dx * dy;
+
+                        const i00 = (y0 * W + x0) * 4;
+                        const i10 = i00 + 4;
+                        const i01 = i00 + W * 4;
+                        const i11 = i01 + 4;
+
+                        dstData[dstIdx] = srcData[i00] * w00 + srcData[i10] * w10 + srcData[i01] * w01 + srcData[i11] * w11;
+                        dstData[dstIdx + 1] = srcData[i00 + 1] * w00 + srcData[i10 + 1] * w10 + srcData[i01 + 1] * w01 + srcData[i11 + 1] * w11;
+                        dstData[dstIdx + 2] = srcData[i00 + 2] * w00 + srcData[i10 + 2] * w10 + srcData[i01 + 2] * w01 + srcData[i11 + 2] * w11;
+                        dstData[dstIdx + 3] = 255;
+                    }
+                }
+            }
+
+            dstCtx.putImageData(dstImgData, 0, 0);
+            const croppedDataUrl = dstCanvas.toDataURL('image/jpeg', 0.95);
+
+            scannedPages.push({ original: croppedDataUrl, processed: croppedDataUrl });
+            document.getElementById('crop-editor-box').classList.add('hidden');
+            cropImgObj = null;
             reprocessScannedPages();
-            showToast('Sayfa ' + scannedPages.length + ' tarandı!', 'success');
+            showToast('Kağıt perspektifi düzeltildi ve taramaya eklendi!', 'success');
+        }
+
+        function computeHomography(src, dst) {
+            const A = [];
+            const B = [];
+            for (let i = 0; i < 4; i++) {
+                const x = src[i].x, y = src[i].y;
+                const u = dst[i].x, v = dst[i].y;
+                A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]);
+                B.push(u);
+                A.push([0, 0, 0, x, y, 1, -v * x, -v * y]);
+                B.push(v);
+            }
+            const n = 8;
+            for (let i = 0; i < n; i++) {
+                let maxRow = i;
+                for (let k = i + 1; k < n; k++) {
+                    if (Math.abs(A[k][i]) > Math.abs(A[maxRow][i])) maxRow = k;
+                }
+                [A[i], A[maxRow]] = [A[maxRow], A[i]];
+                [B[i], B[maxRow]] = [B[maxRow], B[i]];
+
+                for (let k = i + 1; k < n; k++) {
+                    const factor = A[k][i] / A[i][i];
+                    B[k] -= factor * B[i];
+                    for (let j = i; j < n; j++) A[k][j] -= factor * A[i][j];
+                }
+            }
+            const h = new Array(8);
+            for (let i = n - 1; i >= 0; i--) {
+                let sum = B[i];
+                for (let j = i + 1; j < n; j++) sum -= A[i][j] * h[j];
+                h[i] = sum / A[i][i];
+            }
+            return h;
         }
 
         async function reprocessScannedPages() {
             const filterEl = document.querySelector('input[name="scan-filter"]:checked');
-            const filterMode = filterEl ? filterEl.value : 'color';
+            const filterMode = filterEl ? filterEl.value : 'magic';
             const grid = document.getElementById('scanned-pages-grid');
             if (!grid) return;
 
@@ -982,22 +1419,35 @@
 
                     for (let i = 0; i < data.length; i += 4) {
                         const r = data[i], g = data[i + 1], b = data[i + 2];
-                        if (mode === 'color') {
-                            data[i] = Math.min(255, Math.max(0, (r - 128) * 1.18 + 135));
-                            data[i + 1] = Math.min(255, Math.max(0, (g - 128) * 1.18 + 135));
-                            data[i + 2] = Math.min(255, Math.max(0, (b - 128) * 1.18 + 135));
+                        if (mode === 'magic') {
+                            const maxCh = Math.max(r, g, b);
+                            if (maxCh > 145) {
+                                const boost = Math.min(255, maxCh * 1.28);
+                                const ratio = boost / Math.max(1, maxCh);
+                                data[i] = Math.min(255, Math.round(r * ratio + 18));
+                                data[i + 1] = Math.min(255, Math.round(g * ratio + 18));
+                                data[i + 2] = Math.min(255, Math.round(b * ratio + 18));
+                            } else {
+                                data[i] = Math.max(0, Math.round(r * 0.72));
+                                data[i + 1] = Math.max(0, Math.round(g * 0.72));
+                                data[i + 2] = Math.max(0, Math.round(b * 0.72));
+                            }
+                        } else if (mode === 'color') {
+                            data[i] = Math.min(255, Math.max(0, (r - 128) * 1.22 + 138));
+                            data[i + 1] = Math.min(255, Math.max(0, (g - 128) * 1.22 + 138));
+                            data[i + 2] = Math.min(255, Math.max(0, (b - 128) * 1.22 + 138));
                         } else if (mode === 'grayscale') {
                             const gray = 0.299 * r + 0.587 * g + 0.114 * b;
-                            const enhanced = Math.min(255, Math.max(0, (gray - 128) * 1.25 + 135));
+                            const enhanced = Math.min(255, Math.max(0, (gray - 128) * 1.32 + 140));
                             data[i] = data[i + 1] = data[i + 2] = enhanced;
                         } else if (mode === 'bw') {
                             const gray = 0.299 * r + 0.587 * g + 0.114 * b;
-                            const val = gray > 138 ? 255 : 0;
+                            const val = gray > 135 ? 255 : 0;
                             data[i] = data[i + 1] = data[i + 2] = val;
                         }
                     }
                     ctx.putImageData(imgData, 0, 0);
-                    resolve(canvas.toDataURL('image/jpeg', 0.88));
+                    resolve(canvas.toDataURL('image/jpeg', 0.90));
                 };
                 img.src = dataUrl;
             });

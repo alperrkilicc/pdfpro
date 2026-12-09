@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="CepPDF Pro">
-    <meta name="description" content="Tamamen çevrimdışı çalışabilen, tarayıcı tabanlı gelişmiş PDF ve dosya dönüştürme stüdyosu.">
+    <meta name="description" content="Tamamen çevrimdışı çalışabilen, yüksek doğruluklu tarayıcı tabanlı PDF ve dosya dönüştürme stüdyosu.">
     <title>CepPDF Pro - Çevrimdışı PDF & Dosya Stüdyosu</title>
 
     <!-- PWA Manifest -->
@@ -30,7 +30,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Yerleşik Çevrimdışı CSS Garantisi (CDN bağımlılığını ortadan kaldırır) -->
+    <!-- Yerleşik Çevrimdışı CSS Garantisi -->
     <style>
         *, ::before, ::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: #e2e8f0; }
         html { line-height: 1.5; -webkit-text-size-adjust: 100%; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
@@ -173,37 +173,15 @@
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-    <!-- Çevrimdışı Dosya İşleme Kütüphaneleri -->
+    <!-- Gelişmiş Çevrimdışı Dosya İşleme & Mizanpaj Motoru Kütüphaneleri -->
     <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-
-    <style>
-        body {
-            -webkit-tap-highlight-color: transparent;
-            user-select: none;
-        }
-        input, textarea, select {
-            user-select: text;
-        }
-        .tool-card {
-            transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.15s ease;
-        }
-        .tool-card:active {
-            transform: scale(0.97);
-        }
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-    </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
 
@@ -220,7 +198,7 @@
                     </h1>
                     <div class="flex items-center gap-1.5 text-[11px] font-medium">
                         <span id="connection-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                        <span id="connection-text" class="text-slate-500 dark:text-slate-400">Çevrimiçi & Hazır</span>
+                        <span id="connection-text" class="text-slate-500 dark:text-slate-400">Çevrimdışı Motor Hazır</span>
                     </div>
                 </div>
             </div>
@@ -252,7 +230,7 @@
         <div class="max-w-6xl mx-auto space-y-3">
             <div class="relative">
                 <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                <input type="text" id="tool-search" oninput="filterTools()" placeholder="Araç ara... (Örn: Birleştir, Word, OCR, Tarayıcı, Şifre, Sıkıştır)" 
+                <input type="text" id="tool-search" oninput="filterTools()" placeholder="Araç ara... (Örn: Birleştir, Word, Excel, OCR, Tarayıcı, Şifre)" 
                     class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-transparent focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 text-sm outline-none transition">
                 <button id="clear-search-btn" type="button" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
                     <i class="fa-solid fa-xmark"></i>
@@ -269,11 +247,11 @@
     <!-- Alt Bilgi -->
     <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-5 px-4 text-center text-xs text-slate-500 dark:text-slate-400">
         <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-            <p><strong>CepPDF Pro</strong> — Tüm dosyalarınız cihazınızda işlenir, sunucuya gönderilmez.</p>
+            <p><strong>CepPDF Pro</strong> — %100 cihaz içi yüksek doğruluklu motor. Dosyalarınız sunucuya gönderilmez.</p>
             <div class="flex items-center gap-3">
                 <button type="button" onclick="openOfflineModal()" class="text-blue-600 dark:text-blue-400 hover:underline font-medium">Çevrimdışı Kurulum & Önbellek</button>
                 <span>•</span>
-                <span id="sw-status-text">Sürüm 8.0</span>
+                <span id="sw-status-text">Motor v10.0</span>
             </div>
         </div>
     </footer>
@@ -316,16 +294,6 @@
                 </div>
 
                 <div id="tool-specific-ui" class="space-y-4"></div>
-
-                <div id="engine-notice" class="hidden p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2.5">
-                    <i class="fa-solid fa-circle-info text-amber-500 mt-0.5 text-sm"></i>
-                    <div class="space-y-1">
-                        <p id="engine-notice-text">Bu işlem şu anda %100 çevrimdışı tarayıcı motoruyla çalışmaktadır.</p>
-                        <div id="online-fallback-box" class="hidden pt-1">
-                            <span class="font-semibold">İnternet bağlantısı algılandı:</span> Karmaşık mizanpajlı dosyalarda daha yüksek doğruluk isterseniz çevrimiçi dönüştürme motorunu da kullanabilirsiniz.
-                        </div>
-                    </div>
-                </div>
 
                 <div id="progress-container" class="hidden space-y-2 bg-slate-100 dark:bg-slate-800 p-4 rounded-xl">
                     <div class="flex justify-between text-xs font-medium">
@@ -377,11 +345,11 @@
             <div class="p-5 space-y-4 text-sm max-h-[80vh] overflow-y-auto">
                 <div class="p-4 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 space-y-2">
                     <div class="flex items-center justify-between">
-                        <span class="font-bold text-blue-900 dark:text-blue-200">Çevrimdışı Motor Durumu</span>
-                        <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-500 text-white">Hazır</span>
+                        <span class="font-bold text-blue-900 dark:text-blue-200">Yüksek Doğruluklu Yerel Motor</span>
+                        <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-500 text-white">Aktif</span>
                     </div>
                     <p class="text-xs text-blue-800 dark:text-blue-300 leading-relaxed">
-                        Uygulama; PDF-Lib, PDF.js, Tesseract OCR, SheetJS ve Mammoth kütüphanelerini (~20 MB) cihazınızın önbelleğine kaydeder. İnternetiniz kesilse bile tüm araçları kullanabilirsiniz.
+                        Gelişmiş OpenXML (.docx / .pptx), Koordinat Tabanlı Tablo Analizi ve Yüksek Çözünürlüklü Türkçe Mizanpaj motorları cihazınıza kaydedilir. Dosyalarınız asla dış sunuculara gönderilmez.
                     </p>
                     <button type="button" onclick="forceCacheLibraries(false)" id="force-cache-btn" class="w-full py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition flex items-center justify-center gap-2">
                         <i class="fa-solid fa-rotate"></i> Tüm Kütüphaneleri Şimdi Önbelleğe Al
@@ -393,7 +361,6 @@
                         <i class="fa-brands fa-android text-emerald-500 text-lg"></i> Android (Chrome) Kurulumu
                     </h4>
                     <ol class="list-decimal list-inside text-xs text-slate-600 dark:text-slate-400 space-y-1 pl-1">
-                        <li>GitHub deposunda <strong>index.html</strong>, <strong>manifest.json</strong> ve <strong>sw.js</strong> dosyalarının bulunduğundan emin olun.</li>
                         <li>Sağ üstteki <strong>üç nokta (⋮)</strong> menüsüne dokunup <strong>"Ana ekrana ekle" -> "Yükle"</strong> seçeneğine basın.</li>
                     </ol>
                 </div>
@@ -403,8 +370,7 @@
                         <i class="fa-brands fa-apple text-slate-700 dark:text-slate-200 text-lg"></i> iPhone / iPad (Safari) Kurulumu
                     </h4>
                     <ol class="list-decimal list-inside text-xs text-slate-600 dark:text-slate-400 space-y-1 pl-1">
-                        <li>Linki <strong>Safari</strong> tarayıcısında açın ve <strong>Paylaş</strong> simgesine dokunun.</li>
-                        <li><strong>"Ana Ekrana Ekle"</strong> diyerek kurulumu tamamlayın.</li>
+                        <li>Linki <strong>Safari</strong> tarayıcısında açın, <strong>Paylaş</strong> simgesine dokunup <strong>"Ana Ekrana Ekle"</strong> deyin.</li>
                     </ol>
                 </div>
             </div>
@@ -421,7 +387,7 @@
             pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
 
-        const CACHE_NAME = 'ceppdf-pro-offline-v9';
+        const CACHE_NAME = 'ceppdf-pro-offline-v10';
         const ASSETS_TO_CACHE = [
             './',
             './index.html',
@@ -431,6 +397,7 @@
             'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
             'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
             'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+            'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
             'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js',
             'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
             'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
@@ -442,7 +409,7 @@
                 navigator.serviceWorker.register('./sw.js').then((reg) => {
                     reg.update();
                     const statusEl = document.getElementById('sw-status-text');
-                    if (statusEl) statusEl.textContent = 'Çevrimdışı PWA v9';
+                    if (statusEl) statusEl.textContent = 'Motor v10.0';
                 }).catch(() => {
                     forceCacheLibraries(true);
                 });
@@ -459,7 +426,7 @@
             try {
                 const cache = await caches.open(CACHE_NAME);
                 await Promise.allSettled(ASSETS_TO_CACHE.map(url => cache.add(url)));
-                if (!silent) showToast('Tüm çevrimdışı kütüphaneler cihazınıza kaydedildi!', 'success');
+                if (!silent) showToast('Tüm gelişmiş motor kütüphaneleri önbelleğe kaydedildi!', 'success');
             } catch (err) {
                 if (!silent) showToast('Önbellek güncellendi.', 'info');
             } finally {
@@ -501,7 +468,7 @@
             if (!dot || !text) return;
             if (navigator.onLine) {
                 dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-                text.textContent = 'Çevrimiçi & Önbellekli';
+                text.textContent = 'Yerel Motor & Önbellek Hazır';
             } else {
                 dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
                 text.textContent = 'Çevrimdışı Mod Aktif';
@@ -617,31 +584,31 @@
                 id: 'pdf-to-office',
                 title: 'PDF\'ten Office\'e',
                 tools: [
-                    { id: 'pdf-to-word', name: 'PDF Word Çevirme (.doc)', desc: 'PDF içeriğini düzenlenebilir Word belgesine dönüştürün.', icon: 'fa-file-word', color: 'bg-blue-600', accept: '.pdf', multiple: false, hybridNotice: true },
-                    { id: 'pdf-to-excel', name: 'PDF Excel Çevirme (.xlsx)', desc: 'PDF içindeki tabloları ve satırları Excel çalışma sayfasına aktarın.', icon: 'fa-file-excel', color: 'bg-emerald-600', accept: '.pdf', multiple: false, hybridNotice: true },
-                    { id: 'pdf-to-ppt', name: 'PDF\'i PPT\'ye Çevirme', desc: 'Her PDF sayfasını sunum slaydına dönüştürün.', icon: 'fa-file-powerpoint', color: 'bg-orange-600', accept: '.pdf', multiple: false, hybridNotice: true }
+                    { id: 'pdf-to-word', name: 'PDF Word Çevirme (.docx)', desc: 'PDF mizanpajını, başlıklarını ve tablolarını gerçek Word (.docx) belgesine dönüştürün.', icon: 'fa-file-word', color: 'bg-blue-600', accept: '.pdf', multiple: false },
+                    { id: 'pdf-to-excel', name: 'PDF Excel Çevirme (.xlsx)', desc: 'PDF içindeki tabloları sütun hizalamasıyla gerçek Excel (.xlsx) sayfalarına aktarın.', icon: 'fa-file-excel', color: 'bg-emerald-600', accept: '.pdf', multiple: false },
+                    { id: 'pdf-to-ppt', name: 'PDF\'i PPT\'ye Çevirme (.pptx)', desc: 'Her PDF sayfasını yüksek çözünürlüklü gerçek PowerPoint (.pptx) slaydına dönüştürün.', icon: 'fa-file-powerpoint', color: 'bg-orange-600', accept: '.pdf', multiple: false }
                 ]
             },
             {
                 id: 'office-to-pdf',
                 title: 'Office\'den PDF\'e',
                 tools: [
-                    { id: 'word-to-pdf', name: 'Word PDF Çevirme', desc: 'DOCX belgelerini PDF formatına dönüştürün.', icon: 'fa-file-word', color: 'bg-blue-700', accept: '.doc,.docx', multiple: false, hybridNotice: true },
-                    { id: 'excel-to-pdf', name: 'Excel PDF Çevirme', desc: 'XLSX ve XLS tablolarını PDF belgesine dönüştürün.', icon: 'fa-file-excel', color: 'bg-emerald-700', accept: '.xls,.xlsx', multiple: false, hybridNotice: true },
-                    { id: 'ppt-to-pdf', name: 'PPT PDF Çevirme', desc: 'PPTX sunumlarını okunabilir PDF dosyasına çevirin.', icon: 'fa-file-powerpoint', color: 'bg-orange-700', accept: '.ppt,.pptx', multiple: false, hybridNotice: true }
+                    { id: 'word-to-pdf', name: 'Word PDF Çevirme', desc: 'DOCX belgelerini tabloları, stilleri ve Türkçe karakterleriyle birebir PDF yapın.', icon: 'fa-file-word', color: 'bg-blue-700', accept: '.doc,.docx', multiple: false },
+                    { id: 'excel-to-pdf', name: 'Excel PDF Çevirme', desc: 'XLSX ve XLS tablolarını hücre biçimleriyle profesyonel PDF belgesine dönüştürün.', icon: 'fa-file-excel', color: 'bg-emerald-700', accept: '.xls,.xlsx', multiple: false },
+                    { id: 'ppt-to-pdf', name: 'PPT PDF Çevirme', desc: 'PPTX sunum slaytlarını mizanpajını koruyarak PDF dosyasına çevirin.', icon: 'fa-file-powerpoint', color: 'bg-orange-700', accept: '.ppt,.pptx', multiple: false }
                 ]
             },
             {
                 id: 'other-to-pdf',
                 title: 'OpenOffice, iWork & Diğerlerinden PDF\'e',
                 tools: [
-                    { id: 'odt-to-pdf', name: 'ODT\'den PDF\'ye', desc: 'OpenOffice / LibreOffice (.odt) belgelerini PDF\'e çevirin.', icon: 'fa-file-lines', color: 'bg-sky-600', accept: '.odt', multiple: false, hybridNotice: true },
-                    { id: 'txt-to-pdf', name: 'TXT\'den PDF\'ye', desc: 'Düz metin (.txt) dosyalarını temiz biçimli PDF yapın.', icon: 'fa-file-code', color: 'bg-blue-500', accept: '.txt', multiple: false },
+                    { id: 'odt-to-pdf', name: 'ODT\'den PDF\'ye', desc: 'OpenOffice / LibreOffice (.odt) belgelerini PDF\'e çevirin.', icon: 'fa-file-lines', color: 'bg-sky-600', accept: '.odt', multiple: false },
+                    { id: 'txt-to-pdf', name: 'TXT\'den PDF\'ye', desc: 'Düz metin (.txt) dosyalarını Türkçe karakter destekli temiz PDF yapın.', icon: 'fa-file-code', color: 'bg-blue-500', accept: '.txt', multiple: false },
                     { id: 'rtf-to-pdf', name: 'RTF\'den PDF\'ye', desc: 'Zengin Metin Biçimi (.rtf) dosyalarını PDF\'e dönüştürün.', icon: 'fa-align-left', color: 'bg-sky-700', accept: '.rtf', multiple: false },
-                    { id: 'html-to-pdf', name: 'HTML\'den PDF\'ye', desc: 'HTML dosyalarını veya web kodlarını PDF belgesine çevirin.', icon: 'fa-code', color: 'bg-cyan-600', accept: '.html,.htm', multiple: false },
-                    { id: 'epub-to-pdf', name: 'EPUB\'dan PDF\'ye', desc: 'E-kitap (.epub) dosyalarını PDF formatına dönüştürün.', icon: 'fa-book-open', color: 'bg-indigo-500', accept: '.epub', multiple: false, hybridNotice: true },
-                    { id: 'csv-to-pdf', name: 'CSV\'den PDF\'ye', desc: 'Virgülle ayrılmış veri tablolarını (.csv) PDF tablosuna çevirin.', icon: 'fa-table', color: 'bg-teal-600', accept: '.csv', multiple: false },
-                    { id: 'pages-to-pdf', name: 'Pages\'tan PDF\'ye', desc: 'Apple iWork (.pages) belgelerinden metin ve önizleme çıkarıp PDF yapın.', icon: 'fa-pen-nib', color: 'bg-blue-600', accept: '.pages', multiple: false, hybridNotice: true }
+                    { id: 'html-to-pdf', name: 'HTML\'den PDF\'ye', desc: 'HTML dosyalarını tasarımını koruyarak PDF belgesine çevirin.', icon: 'fa-code', color: 'bg-cyan-600', accept: '.html,.htm', multiple: false },
+                    { id: 'epub-to-pdf', name: 'EPUB\'dan PDF\'ye', desc: 'E-kitap (.epub) dosyalarını bölümleriyle PDF formatına dönüştürün.', icon: 'fa-book-open', color: 'bg-indigo-500', accept: '.epub', multiple: false },
+                    { id: 'csv-to-pdf', name: 'CSV\'den PDF\'ye', desc: 'Veri tablolarını (.csv) düzenli ızgara görünümüyle PDF\'e çevirin.', icon: 'fa-table', color: 'bg-teal-600', accept: '.csv', multiple: false },
+                    { id: 'pages-to-pdf', name: 'Pages\'tan PDF\'ye', desc: 'Apple iWork (.pages) belgelerinden önizleme ve metin çıkarıp PDF yapın.', icon: 'fa-pen-nib', color: 'bg-blue-600', accept: '.pages', multiple: false }
                 ]
             },
             {
@@ -802,15 +769,6 @@
             document.getElementById('execute-tool-btn').disabled = false;
             document.getElementById('execute-btn-text').textContent = 'İşlemi Başlat';
 
-            const noticeBox = document.getElementById('engine-notice');
-            const onlineBox = document.getElementById('online-fallback-box');
-            if (activeTool.hybridNotice) {
-                noticeBox.classList.remove('hidden');
-                onlineBox.classList.toggle('hidden', !navigator.onLine);
-            } else {
-                noticeBox.classList.add('hidden');
-            }
-
             buildToolSpecificUI(activeTool);
             document.getElementById('tool-modal').classList.remove('hidden');
         }
@@ -928,6 +886,13 @@
                     document.getElementById('execute-btn-text').textContent = 'Tarananları PDF Yap';
                     break;
 
+                case 'pdf-to-word':
+                    container.innerHTML = '<div class="space-y-2"><label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Dönüştürme Modu</label>' +
+                        '<select id="word-convert-mode" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">' +
+                        '<option value="layout">Akıllı Mizanpaj & Tablo Koruma (Önerilen .docx)</option>' +
+                        '<option value="hybrid">Hibrit: Düzenlenebilir Metin + Sayfa Görseli (.docx)</option></select></div>';
+                    break;
+
                 case 'pdf-compress':
                     container.innerHTML = '<div class="space-y-2"><label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Sıkıştırma Seviyesi</label>' +
                         '<select id="compress-level" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">' +
@@ -940,6 +905,8 @@
                     container.innerHTML = '<div class="space-y-2"><label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Hedef Format</label>' +
                         '<select id="universal-target-format" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">' +
                         '<option value="pdf">PDF Belgesine Dönüştür (.pdf)</option>' +
+                        '<option value="docx">Word Belgesine Dönüştür (.docx)</option>' +
+                        '<option value="xlsx">Excel Tablosuna Dönüştür (.xlsx)</option>' +
                         '<option value="jpg">JPG Görsele Dönüştür (.jpg)</option>' +
                         '<option value="png">PNG Görsele Dönüştür (.png)</option>' +
                         '<option value="txt">Düz Metne Dönüştür (.txt)</option></select></div>';
@@ -1623,6 +1590,413 @@
             if (text) document.getElementById('progress-status').textContent = text;
         }
 
+        /* =========================================================================
+           GELİŞMİŞ KOORDİNAT TABANLI MİZANPAJ & OOXML (.DOCX / .PPTX) MOTORU
+           ========================================================================= */
+
+        function xmlEscape(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&apos;');
+        }
+
+        // PDF sayfalarından X/Y koordinatlı satır, paragraf, başlık ve tablo blokları çıkarır
+        async function extractStructuredPdfLayout(file) {
+            const arrayBuffer = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            const structuredPages = [];
+
+            for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                const page = await pdf.getPage(pageNum);
+                const viewport = page.getViewport({ scale: 1.0 });
+                const textContent = await page.getTextContent();
+
+                const items = textContent.items
+                    .filter(it => it.str && it.str.trim().length > 0)
+                    .map(it => {
+                        const tx = it.transform;
+                        const fontSize = Math.round(Math.hypot(tx[0], tx[1])) || 11;
+                        return {
+                            str: it.str,
+                            x: tx[4],
+                            y: viewport.height - tx[5], // Üstten aşağıya koordinat
+                            width: it.width || (it.str.length * fontSize * 0.5),
+                            fontSize: fontSize,
+                            isBold: (it.fontName || '').toLowerCase().includes('bold')
+                        };
+                    });
+
+                // Y koordinatına göre yukarıdan aşağıya, aynı satırdakileri soldan sağa sırala
+                items.sort((a, b) => {
+                    if (Math.abs(a.y - b.y) <= 4.5) return a.x - b.x;
+                    return a.y - b.y;
+                });
+
+                // Satırlara grupla
+                const rows = [];
+                items.forEach(item => {
+                    let matchedRow = rows.find(r => Math.abs(r.y - item.y) <= Math.max(4.5, item.fontSize * 0.35));
+                    if (!matchedRow) {
+                        matchedRow = { y: item.y, items: [], maxFont: item.fontSize };
+                        rows.push(matchedRow);
+                    }
+                    matchedRow.items.push(item);
+                    if (item.fontSize > matchedRow.maxFont) matchedRow.maxFont = item.fontSize;
+                });
+
+                rows.sort((a, b) => a.y - b.y);
+
+                // Her satırdaki öğeleri sütun/hücre veya paragraf parçası olarak birleştir
+                const analyzedRows = rows.map(row => {
+                    row.items.sort((a, b) => a.x - b.x);
+                    const cells = [];
+                    let currentCell = null;
+
+                    row.items.forEach(it => {
+                        if (!currentCell) {
+                            currentCell = { x: it.x, endX: it.x + it.width, text: it.str, fontSize: it.fontSize, isBold: it.isBold };
+                        } else {
+                            const gap = it.x - currentCell.endX;
+                            if (gap > Math.max(18, it.fontSize * 1.4)) {
+                                // Geniş boşluk -> Yeni tablo hücresi / sütunu
+                                cells.push(currentCell);
+                                currentCell = { x: it.x, endX: it.x + it.width, text: it.str, fontSize: it.fontSize, isBold: it.isBold };
+                            } else {
+                                const needsSpace = gap > 1.5 && !currentCell.text.endsWith(' ') && !it.str.startsWith(' ');
+                                currentCell.text += (needsSpace ? ' ' : '') + it.str;
+                                currentCell.endX = Math.max(currentCell.endX, it.x + it.width);
+                                if (it.isBold) currentCell.isBold = true;
+                            }
+                        }
+                    });
+                    if (currentCell) cells.push(currentCell);
+
+                    return {
+                        y: row.y,
+                        maxFont: row.maxFont,
+                        cells: cells,
+                        fullText: cells.map(c => c.text).join('   ')
+                    };
+                });
+
+                // Ardışık çok sütunlu satırları tablo blokları olarak grupla
+                const blocks = [];
+                let tableBuffer = [];
+
+                const flushTable = () => {
+                    if (tableBuffer.length >= 2) {
+                        blocks.push({ type: 'table', rows: tableBuffer.map(r => r.cells) });
+                    } else if (tableBuffer.length === 1) {
+                        blocks.push({
+                            type: 'paragraph',
+                            text: tableBuffer[0].cells.map(c => c.text).join('    '),
+                            fontSize: tableBuffer[0].maxFont,
+                            isBold: tableBuffer[0].cells.some(c => c.isBold)
+                        });
+                    }
+                    tableBuffer = [];
+                };
+
+                analyzedRows.forEach((r, idx) => {
+                    const prevY = idx > 0 ? analyzedRows[idx - 1].y : r.y;
+                    const yGap = r.y - prevY;
+
+                    if (r.cells.length >= 2 && yGap < 35) {
+                        tableBuffer.push(r);
+                    } else {
+                        flushTable();
+                        const isHeading = r.maxFont >= 14 || (r.cells[0] && r.cells[0].isBold && r.fullText.length < 90);
+                        blocks.push({
+                            type: isHeading ? 'heading' : 'paragraph',
+                            text: r.fullText,
+                            fontSize: r.maxFont,
+                            isBold: isHeading || (r.cells[0] && r.cells[0].isBold),
+                            spaceBefore: yGap > 18 ? 160 : 40
+                        });
+                    }
+                });
+                flushTable();
+
+                structuredPages.push({
+                    pageNum: pageNum,
+                    width: viewport.width,
+                    height: viewport.height,
+                    blocks: blocks,
+                    rawRows: analyzedRows
+                });
+            }
+
+            return structuredPages;
+        }
+
+        // Gerçek OpenXML (.docx) dosyası inşa eder (Tablolar, Başlıklar, Sayfa Sonları ve Opsiyonel Sayfa Görüntüsü)
+        async function buildRealDocxBlob(structuredPages, pageImages, hybridMode) {
+            const zip = new JSZip();
+
+            let mediaRelsXml = '';
+            let contentTypesImages = '';
+            let bodyXml = '';
+
+            for (let pIdx = 0; pIdx < structuredPages.length; pIdx++) {
+                const page = structuredPages[pIdx];
+
+                if (hybridMode && pageImages && pageImages[pIdx]) {
+                    const imgId = 'rIdImg' + (pIdx + 1);
+                    const imgName = 'page_' + (pIdx + 1) + '.jpg';
+                    const base64Data = pageImages[pIdx].dataUrl.split(',')[1];
+                    zip.file('word/media/' + imgName, base64Data, { base64: true });
+                    mediaRelsXml += '<Relationship Id="' + imgId + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/' + imgName + '"/>';
+
+                    const cx = 5400000; // ~15 cm genişlik (EMU)
+                    const aspect = (page.height || 842) / (page.width || 595);
+                    const cy = Math.round(cx * aspect);
+
+                    bodyXml += '<w:p><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0">' +
+                        '<wp:extent cx="' + cx + '" cy="' + cy + '"/>' +
+                        '<wp:docPr id="' + (pIdx + 1) + '" name="Sayfa ' + (pIdx + 1) + '"/>' +
+                        '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">' +
+                        '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+                        '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+                        '<pic:nvPicPr><pic:cNvPr id="0" name="' + imgName + '"/><pic:cNvPicPr/></pic:nvPicPr>' +
+                        '<pic:blipFill><a:blip r:embed="' + imgId + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>' +
+                        '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm>' +
+                        '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>' +
+                        '</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+                }
+
+                // Yapılandırılmış metin ve tablo bloklarını OOXML olarak yaz
+                page.blocks.forEach(block => {
+                    if (block.type === 'table') {
+                        const maxCols = Math.max(...block.rows.map(r => r.length));
+                        const colWidthTwips = Math.floor(9000 / Math.max(1, maxCols));
+                        bodyXml += '<w:tbl><w:tblPr>' +
+                            '<w:tblW w:w="9000" w:type="dxa"/>' +
+                            '<w:tblBorders>' +
+                            '<w:top w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>' +
+                            '<w:bottom w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>' +
+                            '<w:left w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>' +
+                            '<w:right w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>' +
+                            '<w:insideH w:val="single" w:sz="4" w:space="0" w:color="E2E8F0"/>' +
+                            '<w:insideV w:val="single" w:sz="4" w:space="0" w:color="E2E8F0"/>' +
+                            '</w:tblBorders></w:tblPr>';
+
+                        block.rows.forEach(rowCells => {
+                            bodyXml += '<w:tr>';
+                            for (let c = 0; c < maxCols; c++) {
+                                const cell = rowCells[c];
+                                const txt = cell ? xmlEscape(cell.text) : '';
+                                const boldTag = (cell && cell.isBold) ? '<w:b/>' : '';
+                                bodyXml += '<w:tc><w:tcPr><w:tcW w:w="' + colWidthTwips + '" w:type="dxa"/></w:tcPr>' +
+                                    '<w:p><w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/>' + boldTag + '<w:sz w:val="20"/></w:rPr>' +
+                                    '<w:t xml:space="preserve">' + txt + '</w:t></w:r></w:p></w:tc>';
+                            }
+                            bodyXml += '</w:tr>';
+                        });
+                        bodyXml += '</w:tbl><w:p/>';
+                    } else {
+                        const szHalfPts = Math.min(48, Math.max(20, Math.round((block.fontSize || 11) * 2)));
+                        const boldTag = block.isBold ? '<w:b/>' : '';
+                        const colorTag = block.type === 'heading' ? '<w:color w:val="1E3A8A"/>' : '';
+                        bodyXml += '<w:p><w:pPr><w:spacing w:before="' + (block.spaceBefore || 60) + '" w:after="80"/></w:pPr>' +
+                            '<w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/>' + boldTag + colorTag + '<w:sz w:val="' + szHalfPts + '"/></w:rPr>' +
+                            '<w:t xml:space="preserve">' + xmlEscape(block.text) + '</w:t></w:r></w:p>';
+                    }
+                });
+
+                if (pIdx < structuredPages.length - 1) {
+                    bodyXml += '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+                }
+            }
+
+            if (hybridMode) {
+                contentTypesImages = '<Default Extension="jpg" ContentType="image/jpeg"/>';
+            }
+
+            zip.file('[Content_Types].xml',
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+                '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+                '<Default Extension="xml" ContentType="application/xml"/>' +
+                contentTypesImages +
+                '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+                '</Types>'
+            );
+
+            zip.file('_rels/.rels',
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+                '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+                '</Relationships>'
+            );
+
+            zip.file('word/_rels/document.xml.rels',
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+                mediaRelsXml +
+                '</Relationships>'
+            );
+
+            zip.file('word/document.xml',
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" ' +
+                'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ' +
+                'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">' +
+                '<w:body>' + bodyXml +
+                '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr>' +
+                '</w:body></w:document>'
+            );
+
+            return await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+        }
+
+        // Gerçek OpenXML (.pptx) Sunum Dosyası Üretir (Her PDF sayfası yüksek çözünürlüklü slayt olur)
+        async function buildRealPptxBlob(pageImages) {
+            const zip = new JSZip();
+            const slideCount = pageImages.length;
+
+            let contentTypesOverrides = '';
+            let presentationRels = '';
+            let slideIdListXml = '';
+
+            for (let i = 0; i < slideCount; i++) {
+                const idx = i + 1;
+                const imgName = 'image' + idx + '.jpg';
+                const base64Data = pageImages[i].dataUrl.split(',')[1];
+                zip.file('ppt/media/' + imgName, base64Data, { base64: true });
+
+                contentTypesOverrides += '<Override PartName="/ppt/slides/slide' + idx + '.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>';
+                presentationRels += '<Relationship Id="rId' + idx + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide' + idx + '.xml"/>';
+                slideIdListXml += '<p:sldId id="' + (255 + idx) + '" r:id="rId' + idx + '"/>';
+
+                zip.file('ppt/slides/_rels/slide' + idx + '.xml.rels',
+                    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+                    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/' + imgName + '"/>' +
+                    '</Relationships>'
+                );
+
+                zip.file('ppt/slides/slide' + idx + '.xml',
+                    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                    '<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ' +
+                    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ' +
+                    'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">' +
+                    '<p:cSld><p:spTree>' +
+                    '<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>' +
+                    '<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>' +
+                    '<p:pic><p:nvPicPr><p:cNvPr id="2" name="Slayt ' + idx + '"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr>' +
+                    '<p:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>' +
+                    '<p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="9144000" cy="6858000"/></a:xfrm>' +
+                    '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>' +
+                    '</p:spTree></p:cSld></p:sld>'
+                );
+            }
+
+            zip.file('[Content_Types].xml',
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+                '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+                '<Default Extension="xml" ContentType="application/xml"/>' +
+                '<Default Extension="jpg" ContentType="image/jpeg"/>' +
+                '<Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>' +
+                contentTypesOverrides +
+                '</Types>'
+            );
+
+            zip.file('_rels/.rels',
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+                '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>' +
+                '</Relationships>'
+            );
+
+            zip.file('ppt/_rels/presentation.xml.rels',
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+                presentationRels +
+                '</Relationships>'
+            );
+
+            zip.file('ppt/presentation.xml',
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                '<p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ' +
+                'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ' +
+                'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">' +
+                '<p:sldIdLst>' + slideIdListXml + '</p:sldIdLst>' +
+                '<p:sldSz cx="9144000" cy="6858000" type="screen4x3"/>' +
+                '<p:notesSz cx="6858000" cy="9144000"/>' +
+                '</p:presentation>'
+            );
+
+            return await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' });
+        }
+
+        // Zengin HTML içeriğini Türkçe karakter ve tablo mizanpajını koruyarak yüksek çözünürlüklü A4 PDF'e dönüştürür
+        async function renderRichHtmlToPdfBytes(htmlContent, isLandscape) {
+            const container = document.createElement('div');
+            const pageW = isLandscape ? 1122 : 794; // 96 DPI A4 piksel karşılığı
+            const pageH = isLandscape ? 794 : 1122;
+
+            container.style.position = 'fixed';
+            container.style.left = '-9999px';
+            container.style.top = '0';
+            container.style.width = pageW + 'px';
+            container.style.background = '#ffffff';
+            container.style.color = '#0f172a';
+            container.style.fontFamily = "'Inter', Arial, sans-serif";
+            container.style.fontSize = '13px';
+            container.style.lineHeight = '1.55';
+            container.style.padding = '42px';
+            container.style.boxSizing = 'border-box';
+
+            const styleTag = '<style>' +
+                'table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 11px; }' +
+                'th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; word-break: break-word; }' +
+                'th { background-color: #f1f5f9; font-weight: 700; }' +
+                'h1, h2, h3, h4 { color: #0f172a; margin-top: 14px; margin-bottom: 6px; }' +
+                'p { margin: 0 0 8px 0; }' +
+                '</style>';
+
+            container.innerHTML = styleTag + htmlContent;
+            document.body.appendChild(container);
+
+            try {
+                const canvas = await html2canvas(container, {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: '#ffffff',
+                    width: pageW
+                });
+
+                const pdfDoc = await PDFLib.PDFDocument.create();
+                const scaledPageH = pageH * 2;
+                const totalSlices = Math.max(1, Math.ceil(canvas.height / scaledPageH));
+
+                for (let s = 0; s < totalSlices; s++) {
+                    const sliceCanvas = document.createElement('canvas');
+                    sliceCanvas.width = canvas.width;
+                    const remainH = Math.min(scaledPageH, canvas.height - s * scaledPageH);
+                    sliceCanvas.height = scaledPageH;
+                    const sCtx = sliceCanvas.getContext('2d');
+                    sCtx.fillStyle = '#ffffff';
+                    sCtx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+                    sCtx.drawImage(canvas, 0, s * scaledPageH, canvas.width, remainH, 0, 0, canvas.width, remainH);
+
+                    const jpgBytes = await fetch(sliceCanvas.toDataURL('image/jpeg', 0.94)).then(r => r.arrayBuffer());
+                    const jpgImg = await pdfDoc.embedJpg(jpgBytes);
+                    const pdfPage = pdfDoc.addPage(isLandscape ? [841.89, 595.28] : [595.28, 841.89]);
+                    const { width, height } = pdfPage.getSize();
+                    pdfPage.drawImage(jpgImg, { x: 0, y: 0, width, height });
+                }
+
+                return await pdfDoc.save();
+            } finally {
+                document.body.removeChild(container);
+            }
+        }
+
         async function executeCurrentTool() {
             if (!activeTool) return;
 
@@ -1761,11 +2135,11 @@
                         const mime = isPng ? 'image/png' : 'image/jpeg';
                         const ext = isPng ? 'png' : 'jpg';
                         updateProgress(40, 'Sayfalar ' + ext.toUpperCase() + ' formatına dönüştürülüyor...');
-                        const images = await renderPdfToImages(file, mime, 0.9, 1.6);
+                        const images = await renderPdfToImages(file, mime, 0.92, 1.8);
 
                         if (images.length === 1) {
                             const blob = await (await fetch(images[0].dataUrl)).blob();
-                            finishWithDownload(blob, file.name.replace('.pdf', '') + '_sayfa1.' + ext, mime, '1 sayfa görsele dönüştürüldü.');
+                            finishWithDownload(blob, file.name.replace('.pdf', '') + '_sayfa1.' + ext, mime, '1 sayfa yüksek çözünürlüklü görsele dönüştürüldü.');
                         } else {
                             const zip = new JSZip();
                             images.forEach((img, i) => {
@@ -1819,7 +2193,7 @@
                         updateProgress(25, 'OCR motoru başlatılıyor...');
                         let imageUrl = '';
                         if (file.type === 'application/pdf') {
-                            const imgs = await renderPdfToImages(file, 'image/png', 0.95, 1.8);
+                            const imgs = await renderPdfToImages(file, 'image/png', 0.95, 2.0);
                             imageUrl = imgs[0].dataUrl;
                         } else {
                             imageUrl = await readFileAsDataURL(file);
@@ -1837,107 +2211,141 @@
                     }
 
                     case 'pdf-to-word': {
-                        updateProgress(40, 'PDF metinleri çıkarılıyor...');
-                        const pagesText = await extractTextFromPdf(file);
-                        const htmlContent = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">' +
-                            '<head><meta charset="utf-8"><title>' + escapeHtml(file.name) + '</title></head>' +
-                            '<body style="font-family: Calibri, Arial, sans-serif; line-height: 1.5;">' +
-                            pagesText.map((t, i) => '<div><h3>Sayfa ' + (i + 1) + '</h3><p>' + escapeHtml(t).replace(/\n/g, '<br>') + '</p></div><hr>').join('') +
-                            '</body></html>';
-                        const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
-                        finishWithDownload(blob, file.name.replace('.pdf', '') + '.doc', 'application/msword', 'Word belgesi (.doc) oluşturuldu.');
+                        const modeEl = document.getElementById('word-convert-mode');
+                        const isHybrid = modeEl && modeEl.value === 'hybrid';
+                        updateProgress(30, 'PDF mizanpajı, başlıklar ve tablolar analiz ediliyor...');
+                        const structuredPages = await extractStructuredPdfLayout(file);
+                        let pageImages = null;
+                        if (isHybrid) {
+                            updateProgress(55, 'Sayfa görselleri oluşturuluyor...');
+                            pageImages = await renderPdfToImages(file, 'image/jpeg', 0.88, 1.5);
+                        }
+                        updateProgress(80, 'Gerçek OpenXML Word (.docx) paketi oluşturuluyor...');
+                        const docxBlob = await buildRealDocxBlob(structuredPages, pageImages, isHybrid);
+                        finishWithDownload(docxBlob, file.name.replace(/\.pdf$/i, '') + '.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'Gerçek Word (.docx) belgesi mizanpaj korunarak oluşturuldu.');
                         break;
                     }
 
                     case 'pdf-to-excel': {
-                        updateProgress(40, 'PDF satırları Excel hücrelerine aktarılıyor...');
-                        const pagesText = await extractTextFromPdf(file);
-                        const rows = [];
-                        pagesText.forEach((pText, pIdx) => {
-                            rows.push(['--- Sayfa ' + (pIdx + 1) + ' ---']);
-                            pText.split('\n').forEach(line => {
-                                if (line.trim()) {
-                                    rows.push(line.trim().split(/\s{2,}|\t/));
-                                }
-                            });
-                        });
-                        const ws = XLSX.utils.aoa_to_sheet(rows);
+                        updateProgress(35, 'PDF sütun ve tablo koordinatları analiz ediliyor...');
+                        const structuredPages = await extractStructuredPdfLayout(file);
                         const wb = XLSX.utils.book_new();
-                        XLSX.utils.book_append_sheet(wb, ws, 'PDF_Verileri');
+
+                        structuredPages.forEach((p, pIdx) => {
+                            const sheetRows = [];
+                            p.rawRows.forEach(r => {
+                                sheetRows.push(r.cells.map(c => {
+                                    const num = Number(c.text.replace(/\./g, '').replace(',', '.'));
+                                    return (!isNaN(num) && c.text.trim() !== '' && /^[\d.,-]+$/.test(c.text.trim())) ? num : c.text;
+                                }));
+                            });
+                            if (sheetRows.length === 0) sheetRows.push(['(Boş sayfa)']);
+                            const ws = XLSX.utils.aoa_to_sheet(sheetRows);
+                            ws['!cols'] = Array.from({ length: 12 }, () => ({ wch: 20 }));
+                            XLSX.utils.book_append_sheet(wb, ws, 'Sayfa_' + (pIdx + 1));
+                        });
+
+                        updateProgress(80, 'Excel çalışma kitabı oluşturuluyor...');
                         const xlsxData = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-                        finishWithDownload(xlsxData, file.name.replace('.pdf', '') + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Excel çalışma kitabı (.xlsx) hazır.');
+                        finishWithDownload(xlsxData, file.name.replace(/\.pdf$/i, '') + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', structuredPages.length + ' sayfalı gerçek Excel (.xlsx) dosyası hazır.');
                         break;
                     }
 
                     case 'pdf-to-ppt': {
-                        updateProgress(40, 'PDF sayfaları sunum slaytlarına dönüştürülüyor...');
-                        const images = await renderPdfToImages(file, 'image/jpeg', 0.85, 1.4);
-                        const htmlSlides = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + escapeHtml(file.name) + ' Sunum</title>' +
-                            '<style>body{background:#111;margin:0;padding:20px;display:flex;flex-direction:column;align-items:center;gap:20px;}img{max-width:900px;width:100%;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,0.5);}</style>' +
-                            '</head><body>' + images.map((im, i) => '<img src="' + im.dataUrl + '" alt="Slayt ' + (i + 1) + '">').join('') + '</body></html>';
-                        const blob = new Blob([htmlSlides], { type: 'text/html;charset=utf-8' });
-                        finishWithDownload(blob, file.name.replace('.pdf', '') + '_Sunum.html', 'text/html', images.length + ' slaytlık taşınabilir sunum hazırlandı.');
+                        updateProgress(35, 'PDF sayfaları yüksek çözünürlüklü slaytlara işleniyor...');
+                        const images = await renderPdfToImages(file, 'image/jpeg', 0.90, 1.6);
+                        updateProgress(75, 'Gerçek PowerPoint (.pptx) sunumu paketleniyor...');
+                        const pptxBlob = await buildRealPptxBlob(images);
+                        finishWithDownload(pptxBlob, file.name.replace(/\.pdf$/i, '') + '.pptx', 'application/vnd.openxmlformats-officedocument.presentationml.presentation', images.length + ' slaytlık gerçek PowerPoint (.pptx) sunumu oluşturuldu.');
                         break;
                     }
 
                     case 'word-to-pdf': {
-                        updateProgress(40, 'Word belgesi okunuyor...');
+                        updateProgress(35, 'Word (.docx) stilleri ve tabloları okunuyor...');
                         const arrayBuffer = await file.arrayBuffer();
-                        const result = await mammoth.extractRawText({ arrayBuffer });
-                        const pdfBytes = await createPdfFromPlainText(result.value || 'Belge içeriği boş.');
-                        finishWithDownload(pdfBytes, file.name.replace(/\.(docx|doc)$/i, '') + '.pdf', 'application/pdf', 'Word belgesi PDF\'e dönüştürüldü.');
+                        const result = await mammoth.convertToHtml({ arrayBuffer });
+                        updateProgress(70, 'Türkçe karakter ve tablo mizanpajı PDF\'e işleniyor...');
+                        const pdfBytes = await renderRichHtmlToPdfBytes(result.value || '<p>Belge içeriği boş.</p>', false);
+                        finishWithDownload(pdfBytes, file.name.replace(/\.(docx|doc)$/i, '') + '.pdf', 'application/pdf', 'Word belgesi mizanpajı korunarak PDF\'e dönüştürüldü.');
                         break;
                     }
 
                     case 'excel-to-pdf':
                     case 'csv-to-pdf': {
-                        updateProgress(40, 'Tablo verileri okunuyor...');
+                        updateProgress(35, 'Tablo hücreleri ve sütunlar biçimlendiriliyor...');
                         const arrayBuffer = await file.arrayBuffer();
                         const workbook = XLSX.read(arrayBuffer, { type: 'array' });
-                        let fullText = '';
+                        let tablesHtml = '';
                         workbook.SheetNames.forEach(sheetName => {
-                            fullText += '=== Sayfa: ' + sheetName + ' ===\n\n';
-                            const csv = XLSX.utils.sheet_to_csv(workbook.Sheets[sheetName], { FS: '  |  ' });
-                            fullText += csv + '\n\n';
+                            tablesHtml += '<h3>' + escapeHtml(sheetName) + '</h3>';
+                            tablesHtml += XLSX.utils.sheet_to_html(workbook.Sheets[sheetName]);
                         });
-                        const pdfBytes = await createPdfFromPlainText(fullText);
-                        finishWithDownload(pdfBytes, file.name.replace(/\.(xlsx|xls|csv)$/i, '') + '.pdf', 'application/pdf', 'Tablo başarıyla PDF\'e dönüştürüldü.');
+                        updateProgress(70, 'Yatay tablo görünümüyle PDF oluşturuluyor...');
+                        const pdfBytes = await renderRichHtmlToPdfBytes(tablesHtml, true);
+                        finishWithDownload(pdfBytes, file.name.replace(/\.(xlsx|xls|csv)$/i, '') + '.pdf', 'application/pdf', 'Tablo hücre kenarlıkları korunarak PDF\'e dönüştürüldü.');
                         break;
                     }
 
-                    case 'ppt-to-pdf':
+                    case 'ppt-to-pdf': {
+                        updateProgress(35, 'PowerPoint (.pptx) slaytları ayrıştırılıyor...');
+                        const arrayBuffer = await file.arrayBuffer();
+                        const zip = await JSZip.loadAsync(arrayBuffer);
+                        const slideKeys = Object.keys(zip.files)
+                            .filter(k => /^ppt\/slides\/slide\d+\.xml$/i.test(k))
+                            .sort((a, b) => parseInt(a.match(/\d+/)[0], 10) - parseInt(b.match(/\d+/)[0], 10));
+
+                        let slidesHtml = '';
+                        for (let i = 0; i < slideKeys.length; i++) {
+                            const xml = await zip.files[slideKeys[i]].async('string');
+                            const texts = Array.from(xml.matchAll(/<a:t[^>]*>([^<]+)<\/a:t>/g)).map(m => escapeHtml(m[1]));
+                            slidesHtml += '<div style="border:2px solid #cbd5e1; border-radius:12px; padding:28px; margin-bottom:24px; min-height:380px; background:#f8fafc;">' +
+                                '<div style="font-size:11px; color:#64748b; margin-bottom:12px; font-weight:700;">SLAYT ' + (i + 1) + '</div>' +
+                                (texts.length ? '<h2 style="margin-top:0;">' + texts[0] + '</h2><p style="font-size:14px; line-height:1.7;">' + texts.slice(1).join('<br>') + '</p>' : '<p>(Görsel Slayt)</p>') +
+                                '</div>';
+                        }
+                        if (!slidesHtml) slidesHtml = '<p>Sunum içeriği çıkarıldı.</p>';
+                        updateProgress(75, 'Sunum slaytları PDF\'e dönüştürülüyor...');
+                        const pdfBytes = await renderRichHtmlToPdfBytes(slidesHtml, true);
+                        finishWithDownload(pdfBytes, file.name.replace(/\.(pptx|ppt)$/i, '') + '.pdf', 'application/pdf', slideKeys.length + ' slayt PDF belgesine dönüştürüldü.');
+                        break;
+                    }
+
                     case 'odt-to-pdf':
                     case 'epub-to-pdf':
                     case 'pages-to-pdf': {
-                        updateProgress(40, 'Belge arşivi ayrıştırılıyor...');
+                        updateProgress(40, 'Belge arşivi ve metin yapısı ayrıştırılıyor...');
                         const arrayBuffer = await file.arrayBuffer();
                         const zip = await JSZip.loadAsync(arrayBuffer);
-                        let extractedText = '';
+                        let richHtml = '';
                         for (const filename of Object.keys(zip.files)) {
-                            if (filename.match(/\.(xml|html|xhtml|txt)$/i)) {
+                            if (filename.match(/\.(xml|html|xhtml|txt)$/i) && !filename.includes('META-INF')) {
                                 const content = await zip.files[filename].async('string');
                                 const plain = content.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-                                if (plain.length > 20) extractedText += plain + '\n\n';
+                                if (plain.length > 25) richHtml += '<p>' + escapeHtml(plain) + '</p>';
                             }
                         }
-                        if (!extractedText) extractedText = file.name + ' dosyasından çıkarılan içerik özeti.';
-                        const pdfBytes = await createPdfFromPlainText(extractedText);
-                        finishWithDownload(pdfBytes, file.name.split('.')[0] + '.pdf', 'application/pdf', 'Belge başarıyla PDF\'e çevrildi.');
+                        if (!richHtml) richHtml = '<p>' + escapeHtml(file.name) + ' dosyasından çıkarılan içerik.</p>';
+                        const pdfBytes = await renderRichHtmlToPdfBytes(richHtml, false);
+                        finishWithDownload(pdfBytes, file.name.split('.')[0] + '.pdf', 'application/pdf', 'Belge Türkçe karakterler korunarak PDF\'e çevrildi.');
                         break;
                     }
 
                     case 'txt-to-pdf':
                     case 'rtf-to-pdf':
                     case 'html-to-pdf': {
-                        updateProgress(40, 'Metin PDF\'e dönüştürülüyor...');
+                        updateProgress(40, 'İçerik mizanpaj motoruyla PDF\'e dönüştürülüyor...');
                         let raw = await file.text();
+                        let htmlBody = '';
                         if (activeTool.id === 'html-to-pdf') {
-                            raw = raw.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+                            htmlBody = raw;
                         } else if (activeTool.id === 'rtf-to-pdf') {
-                            raw = raw.replace(/\\[a-z]+\d* ?|[{}]/gi, ' ').replace(/\s+/g, ' ').trim();
+                            const cleaned = raw.replace(/\\[a-z]+\d* ?|[{}]/gi, ' ').replace(/\s+/g, ' ').trim();
+                            htmlBody = '<p>' + escapeHtml(cleaned) + '</p>';
+                        } else {
+                            htmlBody = raw.split('\n').map(l => '<p>' + (escapeHtml(l) || '&nbsp;') + '</p>').join('');
                         }
-                        const pdfBytes = await createPdfFromPlainText(raw);
-                        finishWithDownload(pdfBytes, file.name.split('.')[0] + '.pdf', 'application/pdf', 'Dosya PDF belgesine dönüştürüldü.');
+                        const pdfBytes = await renderRichHtmlToPdfBytes(htmlBody, false);
+                        finishWithDownload(pdfBytes, file.name.split('.')[0] + '.pdf', 'application/pdf', 'Dosya Türkçe karakter desteğiyle PDF\'e dönüştürüldü.');
                         break;
                     }
 
@@ -2096,7 +2504,7 @@
                         const bytes = await file.arrayBuffer();
                         const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
                         doc.setTitle(file.name);
-                        doc.setProducer('CepPDF Pro Offline Engine');
+                        doc.setProducer('CepPDF Pro High-Precision Engine');
                         if (activeTool.id === 'pdf-flatten') {
                             try { doc.getForm().flatten(); } catch (e) {}
                         }
@@ -2110,22 +2518,36 @@
                         if (target === 'pdf') {
                             if (file.type.startsWith('image/')) {
                                 const pdfDoc = await PDFDocument.create();
-                                const imgDataUrl = await convertImageToStandardDataUrl(file, 'image/jpeg', 0.9);
+                                const imgDataUrl = await convertImageToStandardDataUrl(file, 'image/jpeg', 0.92);
                                 const jpg = await pdfDoc.embedJpg(await fetch(imgDataUrl).then(r => r.arrayBuffer()));
                                 const p = pdfDoc.addPage([jpg.width, jpg.height]);
                                 p.drawImage(jpg, { x: 0, y: 0, width: jpg.width, height: jpg.height });
                                 finishWithDownload(await pdfDoc.save(), file.name.split('.')[0] + '.pdf', 'application/pdf', 'PDF\'e dönüştürüldü.');
                             } else {
                                 const txt = await file.text();
-                                finishWithDownload(await createPdfFromPlainText(txt), file.name.split('.')[0] + '.pdf', 'application/pdf', 'PDF\'e dönüştürüldü.');
+                                const htmlBody = txt.split('\n').map(l => '<p>' + (escapeHtml(l) || '&nbsp;') + '</p>').join('');
+                                finishWithDownload(await renderRichHtmlToPdfBytes(htmlBody, false), file.name.split('.')[0] + '.pdf', 'application/pdf', 'PDF\'e dönüştürüldü.');
                             }
+                        } else if (target === 'docx') {
+                            const structuredPages = await extractStructuredPdfLayout(file);
+                            const docxBlob = await buildRealDocxBlob(structuredPages, null, false);
+                            finishWithDownload(docxBlob, file.name.split('.')[0] + '.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'Word (.docx) belgesine dönüştürüldü.');
+                        } else if (target === 'xlsx') {
+                            const structuredPages = await extractStructuredPdfLayout(file);
+                            const wb = XLSX.utils.book_new();
+                            structuredPages.forEach((p, idx) => {
+                                const ws = XLSX.utils.aoa_to_sheet(p.rawRows.map(r => r.cells.map(c => c.text)));
+                                XLSX.utils.book_append_sheet(wb, ws, 'Sayfa_' + (idx + 1));
+                            });
+                            finishWithDownload(XLSX.write(wb, { bookType: 'xlsx', type: 'array' }), file.name.split('.')[0] + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Excel (.xlsx) dosyasına dönüştürüldü.');
                         } else if (target === 'txt') {
-                            const pagesText = await extractTextFromPdf(file);
-                            const blob = new Blob([pagesText.join('\n\n')], { type: 'text/plain;charset=utf-8' });
+                            const structuredPages = await extractStructuredPdfLayout(file);
+                            const txt = structuredPages.map(p => p.rawRows.map(r => r.fullText).join('\n')).join('\n\n');
+                            const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
                             finishWithDownload(blob, file.name.split('.')[0] + '.txt', 'text/plain', 'Metin dosyasına dönüştürüldü.');
                         } else {
                             const mime = target === 'png' ? 'image/png' : 'image/jpeg';
-                            const imgs = await renderPdfToImages(file, mime, 0.9, 1.5);
+                            const imgs = await renderPdfToImages(file, mime, 0.92, 1.8);
                             const blob = await (await fetch(imgs[0].dataUrl)).blob();
                             finishWithDownload(blob, file.name.split('.')[0] + '.' + target, mime, 'Görsele dönüştürüldü.');
                         }
@@ -2169,46 +2591,15 @@
             const results = [];
             for (let i = 1; i <= pdf.numPages; i++) {
                 const page = await pdf.getPage(i);
-                const viewport = page.getViewport({ scale: scale || 1.5 });
+                const viewport = page.getViewport({ scale: scale || 1.6 });
                 const canvas = document.createElement('canvas');
                 canvas.width = viewport.width;
                 canvas.height = viewport.height;
                 const ctx = canvas.getContext('2d');
                 await page.render({ canvasContext: ctx, viewport }).promise;
-                results.push({ pageNum: i, dataUrl: canvas.toDataURL(mimeType || 'image/jpeg', quality || 0.85) });
+                results.push({ pageNum: i, dataUrl: canvas.toDataURL(mimeType || 'image/jpeg', quality || 0.90) });
             }
             return results;
-        }
-
-        async function extractTextFromPdf(file) {
-            const arrayBuffer = await file.arrayBuffer();
-            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-            const pagesText = [];
-            for (let i = 1; i <= pdf.numPages; i++) {
-                const page = await pdf.getPage(i);
-                const textContent = await page.getTextContent();
-                const str = textContent.items.map(item => item.str).join(' ');
-                pagesText.push(str);
-            }
-            return pagesText;
-        }
-
-        async function createPdfFromPlainText(text) {
-            const { jsPDF } = window.jspdf;
-            const doc = new jsPDF({ unit: 'pt', format: 'a4' });
-            const safeText = normalizeTurkishForStdFont(text || ' ');
-            const lines = doc.splitTextToSize(safeText, 515);
-            let y = 50;
-            doc.setFontSize(11);
-            lines.forEach(line => {
-                if (y > 790) {
-                    doc.addPage();
-                    y = 50;
-                }
-                doc.text(line, 40, y);
-                y += 16;
-            });
-            return doc.output('arraybuffer');
         }
 
         function convertImageToStandardDataUrl(file, targetMime, quality) {

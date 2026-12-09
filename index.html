@@ -11,6 +11,9 @@
     <meta name="description" content="Tamamen çevrimdışı çalışabilen, tarayıcı tabanlı gelişmiş PDF ve dosya dönüştürme stüdyosu.">
     <title>CepPDF Pro - Çevrimdışı PDF & Dosya Stüdyosu</title>
 
+    <!-- Gerçek PWA Manifest Dosyası -->
+    <link rel="manifest" href="./manifest.json">
+
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -71,7 +74,6 @@
     <!-- Üst Gezinme Çubuğu -->
     <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3">
         <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
-            <!-- Logo ve Başlık -->
             <div class="flex items-center gap-2.5 cursor-pointer" onclick="closeToolModal()">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
                     <i class="fa-solid fa-file-shield text-lg"></i>
@@ -82,26 +84,22 @@
                     </h1>
                     <div class="flex items-center gap-1.5 text-[11px] font-medium">
                         <span id="connection-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                        <span id="connection-text" class="text-slate-500 dark:text-slate-400">Çevrimdışı Hazır</span>
+                        <span id="connection-text" class="text-slate-500 dark:text-slate-400">Çevrimiçi & Önbellekli</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Sağ Kontroller -->
             <div class="flex items-center gap-1.5 sm:gap-2">
-                <!-- Ana Ekrana Ekle (PWA) Butonu -->
                 <button id="pwa-install-btn" onclick="triggerPwaInstall()" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">
                     <i class="fa-solid fa-mobile-screen-button"></i>
                     <span>Uygulamayı Yükle</span>
                 </button>
 
-                <!-- Çevrimdışı Paket Durumu -->
                 <button onclick="openOfflineModal()" title="Çevrimdışı Paket ve Kurulum Bilgisi" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition relative">
                     <i class="fa-solid fa-cloud-arrow-down text-sm"></i>
                     <span id="cache-badge" class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900"></span>
                 </button>
 
-                <!-- Tema Değiştirici -->
                 <button id="theme-toggle-btn" onclick="cycleTheme()" title="Tema Değiştir" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5">
                     <i id="theme-icon" class="fa-solid fa-circle-half-stroke text-sm"></i>
                     <span id="theme-label" class="text-xs font-medium hidden md:inline">Sistem</span>
@@ -136,7 +134,7 @@
             <div class="flex items-center gap-3">
                 <button onclick="openOfflineModal()" class="text-blue-600 dark:text-blue-400 hover:underline font-medium">Ana Ekrana Nasıl Eklenir?</button>
                 <span>•</span>
-                <span id="sw-status-text">PWA & Çevrimdışı Motor Aktif</span>
+                <span id="sw-status-text">PWA v3 Aktif</span>
             </div>
         </div>
     </footer>
@@ -145,7 +143,6 @@
     <div id="tool-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white dark:bg-slate-900 w-full max-w-3xl max-h-[92vh] sm:rounded-2xl rounded-t-2xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden">
             
-            <!-- Modal Üst Başlık -->
             <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-800/50">
                 <div class="flex items-center gap-3">
                     <div id="modal-icon-box" class="w-10 h-10 rounded-xl flex items-center justify-center text-white text-lg shadow-sm">
@@ -161,7 +158,6 @@
                 </button>
             </div>
 
-            <!-- Modal Gövde -->
             <div id="modal-body" class="p-5 overflow-y-auto space-y-5 flex-1">
                 <div id="dropzone-area" class="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-500 rounded-2xl p-6 text-center transition cursor-pointer bg-slate-50/50 dark:bg-slate-800/30" onclick="document.getElementById('tool-file-input').click()">
                     <input type="file" id="tool-file-input" class="hidden" onchange="handleFileSelect(event)">
@@ -217,7 +213,6 @@
                 </div>
             </div>
 
-            <!-- Modal Alt Aksiyon Butonu -->
             <div class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex items-center justify-end gap-2">
                 <button onclick="closeToolModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition">Kapat</button>
                 <button id="execute-tool-btn" onclick="executeCurrentTool()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white shadow-md shadow-blue-500/20 flex items-center gap-2 transition">
@@ -259,7 +254,7 @@
                         <i class="fa-brands fa-android text-emerald-500 text-lg"></i> Android (Chrome) Ana Ekrana Ekleme
                     </h4>
                     <ol class="list-decimal list-inside text-xs text-slate-600 dark:text-slate-400 space-y-1 pl-1">
-                        <li>GitHub deposuna hem <strong>index.html</strong> hem de <strong>sw.js</strong> dosyalarını yüklediğinizden emin olun.</li>
+                        <li>GitHub deposuna <strong>index.html</strong>, <strong>manifest.json</strong> ve <strong>sw.js</strong> dosyalarını yükleyin.</li>
                         <li>Sağ üstteki <strong>üç nokta (⋮)</strong> menüsüne dokunup <strong>"Ana ekrana ekle" -> "Yükle"</strong> seçeneğine basın.</li>
                     </ol>
                 </div>
@@ -287,94 +282,34 @@
             pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
 
-        // =====================================================================
-        // 1. PWA MANIFEST (GERÇEK PNG İKONLU) & SW.JS KAYDI
-        // =====================================================================
-        function createPngIcon(size) {
-            const canvas = document.createElement('canvas');
-            canvas.width = size;
-            canvas.height = size;
-            const ctx = canvas.getContext('2d');
+        window.CACHE_NAME = 'ceppdf-pro-offline-v3';
+        window.ASSETS_TO_CACHE = [
+            './',
+            './index.html',
+            './manifest.json',
+            'https://cdn.tailwindcss.com',
+            'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css',
+            'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js',
+            'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+            'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
+            'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+            'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js',
+            'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
+            'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
+            'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'
+        ];
 
-            // Arka plan yuvarlatılmış kare
-            ctx.fillStyle = '#2563eb';
-            ctx.beginPath();
-            ctx.roundRect(0, 0, size, size, size * 0.22);
-            ctx.fill();
-
-            // Belge ikonu
-            ctx.fillStyle = '#ffffff';
-            const pad = size * 0.22;
-            ctx.beginPath();
-            ctx.roundRect(pad, pad * 0.85, size - pad * 2, size - pad * 1.7, size * 0.06);
-            ctx.fill();
-
-            // PDF Yazısı
-            ctx.fillStyle = '#2563eb';
-            ctx.font = `bold ${Math.round(size * 0.2)}px sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('PDF', size / 2, size * 0.56);
-
-            return canvas.toDataURL('image/png');
-        }
-
-        (function setupPWA() {
-            const icon192 = createPngIcon(192);
-            const icon512 = createPngIcon(512);
-
-            const appleIcon = document.createElement('link');
-            appleIcon.rel = 'apple-touch-icon';
-            appleIcon.href = icon192;
-            document.head.appendChild(appleIcon);
-
-            const baseUrl = window.location.origin + window.location.pathname;
-            const manifest = {
-                name: "CepPDF Pro - Çevrimdışı Dönüştürücü",
-                short_name: "CepPDF Pro",
-                description: "Çevrimdışı çalışabilen kapsamlı PDF ve dosya dönüştürme uygulaması.",
-                start_url: baseUrl,
-                scope: window.location.origin + window.location.pathname.replace(/\/[^\/]*$/, '/'),
-                display: "standalone",
-                background_color: "#0f172a",
-                theme_color: "#2563eb",
-                orientation: "portrait-primary",
-                icons: [
-                    { src: icon192, sizes: "192x192", type: "image/png", purpose: "any" },
-                    { src: icon512, sizes: "512x512", type: "image/png", purpose: "any" }
-                ]
-            };
-
-            const manifestDataUri = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
-            const manifestLink = document.createElement('link');
-            manifestLink.rel = 'manifest';
-            manifestLink.href = manifestDataUri;
-            document.head.appendChild(manifestLink);
-
-            window.CACHE_NAME = 'ceppdf-pro-offline-v2';
-            window.ASSETS_TO_CACHE = [
-                './',
-                './index.html',
-                'https://cdn.tailwindcss.com',
-                'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css',
-                'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js',
-                'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
-                'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
-                'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
-                'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js',
-                'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
-                'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
-                'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'
-            ];
-
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('./sw.js').then(() => {
-                    document.getElementById('sw-status-text').textContent = 'Service Worker Aktif (Kurulabilir)';
+        // Service Worker Kaydı
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').then((reg) => {
+                    reg.update();
+                    document.getElementById('sw-status-text').textContent = 'Service Worker v3 Aktif';
                 }).catch(() => {
                     forceCacheLibraries(true);
                 });
-            }
-        })();
+            });
+        }
 
         async function forceCacheLibraries(silent = false) {
             if (!('caches' in window)) return;
@@ -437,7 +372,7 @@
         window.addEventListener('offline', updateConnectionStatus);
 
         // =====================================================================
-        // 2. TEMA YÖNETİMİ
+        // TEMA YÖNETİMİ
         // =====================================================================
         let currentThemeMode = localStorage.getItem('ceppdf_theme') || 'system';
 
@@ -486,7 +421,7 @@
         });
 
         // =====================================================================
-        // 3. TÜM ARAÇLAR VERİTABANI
+        // TÜM ARAÇLAR VERİTABANI
         // =====================================================================
         const TOOL_CATEGORIES = [
             {
@@ -600,7 +535,7 @@
         ];
 
         // =====================================================================
-        // 4. ARAYÜZ RENDER & ARAMA FİLTRELEME
+        // ARAYÜZ RENDER & ARAMA FİLTRELEME
         // =====================================================================
         let activeCategoryFilter = 'all';
 
@@ -689,7 +624,7 @@
         }
 
         // =====================================================================
-        // 5. MODAL YÖNETİMİ VE DOSYA SEÇİMİ
+        // MODAL YÖNETİMİ VE DOSYA SEÇİMİ
         // =====================================================================
         let activeTool = null;
         let selectedFiles = [];
@@ -800,7 +735,7 @@
         }
 
         // =====================================================================
-        // 6. ARACA ÖZEL KONTROLLER
+        // ARACA ÖZEL KONTROLLER
         // =====================================================================
         function buildToolSpecificUI(tool) {
             const container = document.getElementById('tool-specific-ui');
@@ -1083,7 +1018,7 @@
         }
 
         // =====================================================================
-        // 7. KAMERA & RENKLİ / SİYAH-BEYAZ BELGE TARAYICI MOTORU
+        // KAMERA & BELGE TARAYICI MOTORU
         // =====================================================================
         async function startScannerCamera() {
             try {
@@ -1188,7 +1123,7 @@
         }
 
         // =====================================================================
-        // 8. İMZA ÇİZİM TUVALİ
+        // İMZA ÇİZİM TUVALİ
         // =====================================================================
         let isDrawingSign = false;
         let signCanvas, signCtx;
@@ -1230,7 +1165,7 @@
         }
 
         // =====================================================================
-        // 9. TÜM ARAÇLARIN İŞLEME MOTORU
+        // TÜM ARAÇLARIN İŞLEME MOTORU
         // =====================================================================
         function updateProgress(percent, text) {
             const box = document.getElementById('progress-container');
@@ -1610,4 +1545,53 @@
                     case 'pdf-edit':
                     case 'pdf-annotate':
                     case 'pdf-sign-request': {
-                        const overlayText = document.getE
+                        const overlayText = document.getElementById('edit-overlay-text').value || 'Onaylandi / Not Eklendi';
+                        const pos = document.getElementById('edit-overlay-pos').value;
+                        const bytes = await file.arrayBuffer();
+                        const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
+                        const font = await doc.embedFont(StandardFonts.HelveticaBold);
+
+                        doc.getPages().forEach(page => {
+                            const { width, height } = page.getSize();
+                            let y = 40;
+                            if (pos === 'top') y = height - 45;
+                            if (pos === 'center') y = height / 2;
+
+                            if (activeTool.id === 'pdf-sign-request') {
+                                page.drawRectangle({ x: 40, y: y - 10, width: 240, height: 35, borderColor: rgb(0.1, 0.4, 0.8), borderWidth: 1.5 });
+                            }
+                            page.drawText(normalizeTurkishForStdFont(overlayText), {
+                                x: 50,
+                                y,
+                                size: 13,
+                                font,
+                                color: rgb(0.1, 0.3, 0.75)
+                            });
+                        });
+                        const outBytes = await doc.save();
+                        finishWithDownload(outBytes, `Duzenlenmis_${file.name}`, 'application/pdf', 'Metin/kaşe PDF üzerine işlendi.');
+                        break;
+                    }
+
+                    case 'pdf-crop': {
+                        const margin = parseInt(document.getElementById('crop-margin').value, 10);
+                        const bytes = await file.arrayBuffer();
+                        const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
+                        doc.getPages().forEach(page => {
+                            const { width, height } = page.getSize();
+                            page.setCropBox(margin, margin, Math.max(100, width - margin * 2), Math.max(100, height - margin * 2));
+                        });
+                        const outBytes = await doc.save();
+                        finishWithDownload(outBytes, `Kirpilmis_${file.name}`, 'application/pdf', 'Kenar boşlukları kırpıldı.');
+                        break;
+                    }
+
+                    case 'pdf-redact': {
+                        const area = document.getElementById('redact-area').value;
+                        const bytes = await file.arrayBuffer();
+                        const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
+                        doc.getPages().forEach(page => {
+                            const { width, height } = page.getSize();
+                            let y = height * 0.45;
+                            if (area === 'top') y = height - 90;
+                            if (area === 'bottom') y 

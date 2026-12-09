@@ -1,7 +1,8 @@
-const CACHE_NAME = 'ceppdf-pro-offline-v2';
+const CACHE_NAME = 'ceppdf-pro-offline-v3';
 const ASSETS = [
     './',
     './index.html',
+    './manifest.json',
     'https://cdn.tailwindcss.com',
     'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css',
     'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js',
@@ -24,7 +25,11 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-    event.waitUntil(self.clients.claim());
+    event.waitUntil(
+        caches.keys().then((keys) => {
+            return Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)));
+        }).then(() => self.clients.claim())
+    );
 });
 
 self.addEventListener('fetch', (event) => {

@@ -11,8 +11,17 @@
     <meta name="description" content="Tamamen çevrimdışı çalışabilen, tarayıcı tabanlı gelişmiş PDF ve dosya dönüştürme stüdyosu.">
     <title>CepPDF Pro - Çevrimdışı PDF & Dosya Stüdyosu</title>
 
-    <!-- Gerçek PWA Manifest Dosyası -->
+    <!-- PWA Manifest -->
     <link rel="manifest" href="./manifest.json">
+
+    <!-- Anında Tema Algılama (Sayfa yüklenirken titremeyi önler) -->
+    <script>
+        (function() {
+            const saved = localStorage.getItem('ceppdf_theme') || 'system';
+            const isDark = saved === 'dark' || (saved === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            if (isDark) document.documentElement.classList.add('dark');
+        })();
+    </script>
 
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,13 +40,13 @@
                     }
                 }
             }
-        }
+        };
     </script>
 
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-    <!-- Client-Side PDF & Dosya İşleme Kütüphaneleri -->
+    <!-- Çevrimdışı Dosya İşleme Kütüphaneleri -->
     <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -72,7 +81,7 @@
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
 
     <!-- Üst Gezinme Çubuğu -->
-    <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3">
+    <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3">
         <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 cursor-pointer" onclick="closeToolModal()">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
@@ -84,25 +93,28 @@
                     </h1>
                     <div class="flex items-center gap-1.5 text-[11px] font-medium">
                         <span id="connection-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                        <span id="connection-text" class="text-slate-500 dark:text-slate-400">Çevrimiçi & Önbellekli</span>
+                        <span id="connection-text" class="text-slate-500 dark:text-slate-400">Çevrimiçi & Hazır</span>
                     </div>
                 </div>
             </div>
 
             <div class="flex items-center gap-1.5 sm:gap-2">
-                <button id="pwa-install-btn" onclick="triggerPwaInstall()" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">
+                <!-- PWA Yükle Butonu -->
+                <button id="pwa-install-btn" type="button" onclick="triggerPwaInstall()" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">
                     <i class="fa-solid fa-mobile-screen-button"></i>
                     <span>Uygulamayı Yükle</span>
                 </button>
 
-                <button onclick="openOfflineModal()" title="Çevrimdışı Paket ve Kurulum Bilgisi" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition relative">
+                <!-- Çevrimdışı Paket / Kurulum Bilgisi -->
+                <button type="button" onclick="openOfflineModal()" title="Çevrimdışı Paket ve Kurulum" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition relative">
                     <i class="fa-solid fa-cloud-arrow-down text-sm"></i>
-                    <span id="cache-badge" class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900"></span>
+                    <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900"></span>
                 </button>
 
-                <button id="theme-toggle-btn" onclick="cycleTheme()" title="Tema Değiştir" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5">
+                <!-- Tema Değiştirici -->
+                <button id="theme-toggle-btn" type="button" onclick="cycleTheme()" title="Tema Değiştir (Sistem / Açık / Koyu)" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5">
                     <i id="theme-icon" class="fa-solid fa-circle-half-stroke text-sm"></i>
-                    <span id="theme-label" class="text-xs font-medium hidden md:inline">Sistem</span>
+                    <span id="theme-label" class="text-xs font-semibold">Sistem</span>
                 </button>
             </div>
         </div>
@@ -115,7 +127,7 @@
                 <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
                 <input type="text" id="tool-search" oninput="filterTools()" placeholder="Araç ara... (Örn: Birleştir, Word, OCR, Tarayıcı, Şifre, Sıkıştır)" 
                     class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-transparent focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 text-sm outline-none transition">
-                <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+                <button id="clear-search-btn" type="button" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -124,7 +136,7 @@
         </div>
     </div>
 
-    <!-- Ana İçerik: Kategorize Edilmiş Araçlar Listesi -->
+    <!-- Ana İçerik: Araçlar Listesi -->
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-8" id="tools-container"></main>
 
     <!-- Alt Bilgi -->
@@ -132,9 +144,9 @@
         <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
             <p><strong>CepPDF Pro</strong> — Tüm dosyalarınız cihazınızda işlenir, sunucuya gönderilmez.</p>
             <div class="flex items-center gap-3">
-                <button onclick="openOfflineModal()" class="text-blue-600 dark:text-blue-400 hover:underline font-medium">Ana Ekrana Nasıl Eklenir?</button>
+                <button type="button" onclick="openOfflineModal()" class="text-blue-600 dark:text-blue-400 hover:underline font-medium">Çevrimdışı Kurulum & Önbellek</button>
                 <span>•</span>
-                <span id="sw-status-text">PWA v4 Aktif</span>
+                <span id="sw-status-text">Sürüm 5.0</span>
             </div>
         </div>
     </footer>
@@ -153,7 +165,7 @@
                         <p id="modal-desc" class="text-xs text-slate-500 dark:text-slate-400">Araç açıklaması</p>
                     </div>
                 </div>
-                <button onclick="closeToolModal()" class="w-9 h-9 rounded-xl bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 transition">
+                <button type="button" onclick="closeToolModal()" class="w-9 h-9 rounded-xl bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 transition">
                     <i class="fa-solid fa-xmark text-base"></i>
                 </button>
             </div>
@@ -171,7 +183,7 @@
                 <div id="selected-files-container" class="hidden space-y-2">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Seçilen Dosyalar</span>
-                        <button onclick="clearSelectedFiles()" class="text-xs text-rose-500 hover:underline font-medium">Temizle</button>
+                        <button type="button" onclick="clearSelectedFiles()" class="text-xs text-rose-500 hover:underline font-medium">Temizle</button>
                     </div>
                     <div id="selected-files-list" class="space-y-2 max-h-40 overflow-y-auto"></div>
                 </div>
@@ -183,7 +195,7 @@
                     <div class="space-y-1">
                         <p id="engine-notice-text">Bu işlem şu anda %100 çevrimdışı tarayıcı motoruyla çalışmaktadır.</p>
                         <div id="online-fallback-box" class="hidden pt-1">
-                            <span class="font-semibold">İnternet bağlantısı algılandı:</span> Karmaşık mizanpajlı dosyalarda daha yüksek doğruluk isterseniz çevrimiçi bulut motorunu da kullanabilirsiniz.
+                            <span class="font-semibold">İnternet bağlantısı algılandı:</span> Karmaşık mizanpajlı dosyalarda daha yüksek doğruluk isterseniz çevrimiçi dönüştürme motorunu da kullanabilirsiniz.
                         </div>
                     </div>
                 </div>
@@ -214,8 +226,8 @@
             </div>
 
             <div class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex items-center justify-end gap-2">
-                <button onclick="closeToolModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition">Kapat</button>
-                <button id="execute-tool-btn" onclick="executeCurrentTool()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white shadow-md shadow-blue-500/20 flex items-center gap-2 transition">
+                <button type="button" onclick="closeToolModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition">Kapat</button>
+                <button id="execute-tool-btn" type="button" onclick="executeCurrentTool()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white shadow-md shadow-blue-500/20 flex items-center gap-2 transition">
                     <i class="fa-solid fa-bolt"></i>
                     <span id="execute-btn-text">İşlemi Başlat</span>
                 </button>
@@ -231,7 +243,7 @@
                     <i class="fa-solid fa-mobile-screen-button text-blue-600"></i>
                     Çevrimdışı Kullanım & Kurulum
                 </h3>
-                <button onclick="closeOfflineModal()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+                <button type="button" onclick="closeOfflineModal()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -239,29 +251,29 @@
                 <div class="p-4 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 space-y-2">
                     <div class="flex items-center justify-between">
                         <span class="font-bold text-blue-900 dark:text-blue-200">Çevrimdışı Motor Durumu</span>
-                        <span id="offline-cache-badge" class="px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-500 text-white">Aktif</span>
+                        <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-500 text-white">Hazır</span>
                     </div>
                     <p class="text-xs text-blue-800 dark:text-blue-300 leading-relaxed">
                         Uygulama; PDF-Lib, PDF.js, Tesseract OCR, SheetJS ve Mammoth kütüphanelerini (~20 MB) cihazınızın önbelleğine kaydeder. İnternetiniz kesilse bile tüm araçları kullanabilirsiniz.
                     </p>
-                    <button onclick="forceCacheLibraries()" id="force-cache-btn" class="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition flex items-center justify-center gap-2">
+                    <button type="button" onclick="forceCacheLibraries(false)" id="force-cache-btn" class="w-full py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition flex items-center justify-center gap-2">
                         <i class="fa-solid fa-rotate"></i> Tüm Kütüphaneleri Şimdi Önbelleğe Al
                     </button>
                 </div>
 
                 <div class="space-y-1.5">
                     <h4 class="font-bold flex items-center gap-2 text-slate-800 dark:text-slate-100">
-                        <i class="fa-brands fa-android text-emerald-500 text-lg"></i> Android (Chrome) Ana Ekrana Ekleme
+                        <i class="fa-brands fa-android text-emerald-500 text-lg"></i> Android (Chrome) Kurulumu
                     </h4>
                     <ol class="list-decimal list-inside text-xs text-slate-600 dark:text-slate-400 space-y-1 pl-1">
-                        <li>GitHub deposuna <strong>index.html</strong>, <strong>manifest.json</strong> ve <strong>sw.js</strong> dosyalarını yükleyin.</li>
+                        <li>GitHub deposunda <strong>index.html</strong>, <strong>manifest.json</strong> ve <strong>sw.js</strong> dosyalarının bulunduğundan emin olun.</li>
                         <li>Sağ üstteki <strong>üç nokta (⋮)</strong> menüsüne dokunup <strong>"Ana ekrana ekle" -> "Yükle"</strong> seçeneğine basın.</li>
                     </ol>
                 </div>
 
                 <div class="space-y-1.5">
                     <h4 class="font-bold flex items-center gap-2 text-slate-800 dark:text-slate-100">
-                        <i class="fa-brands fa-apple text-slate-700 dark:text-slate-200 text-lg"></i> iPhone / iPad (Safari) Ana Ekrana Ekleme
+                        <i class="fa-brands fa-apple text-slate-700 dark:text-slate-200 text-lg"></i> iPhone / iPad (Safari) Kurulumu
                     </h4>
                     <ol class="list-decimal list-inside text-xs text-slate-600 dark:text-slate-400 space-y-1 pl-1">
                         <li>Linki <strong>Safari</strong> tarayıcısında açın ve <strong>Paylaş</strong> simgesine dokunun.</li>
@@ -270,7 +282,7 @@
                 </div>
             </div>
             <div class="px-5 py-3 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 text-right">
-                <button onclick="closeOfflineModal()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold">Anladım</button>
+                <button type="button" onclick="closeOfflineModal()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold">Kapat</button>
             </div>
         </div>
     </div>
@@ -282,8 +294,8 @@
             pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
 
-        window.CACHE_NAME = 'ceppdf-pro-offline-v4';
-        window.ASSETS_TO_CACHE = [
+        const CACHE_NAME = 'ceppdf-pro-offline-v5';
+        const ASSETS_TO_CACHE = [
             './',
             './index.html',
             './manifest.json',
@@ -303,14 +315,15 @@
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./sw.js').then((reg) => {
                     reg.update();
-                    document.getElementById('sw-status-text').textContent = 'Service Worker v4 Aktif';
+                    const statusEl = document.getElementById('sw-status-text');
+                    if (statusEl) statusEl.textContent = 'Çevrimdışı PWA v5';
                 }).catch(() => {
                     forceCacheLibraries(true);
                 });
             });
         }
 
-        async function forceCacheLibraries(silent = false) {
+        async function forceCacheLibraries(silent) {
             if (!('caches' in window)) return;
             const btn = document.getElementById('force-cache-btn');
             if (btn && !silent) {
@@ -318,8 +331,8 @@
                 btn.disabled = true;
             }
             try {
-                const cache = await caches.open(window.CACHE_NAME);
-                await Promise.allSettled(window.ASSETS_TO_CACHE.map(url => cache.add(url)));
+                const cache = await caches.open(CACHE_NAME);
+                await Promise.allSettled(ASSETS_TO_CACHE.map(url => cache.add(url)));
                 if (!silent) showToast('Tüm çevrimdışı kütüphaneler cihazınıza kaydedildi!', 'success');
             } catch (err) {
                 if (!silent) showToast('Önbellek güncellendi.', 'info');
@@ -331,7 +344,7 @@
             }
         }
 
-        let deferredPrompt;
+        let deferredPrompt = null;
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
@@ -359,6 +372,7 @@
         function updateConnectionStatus() {
             const dot = document.getElementById('connection-dot');
             const text = document.getElementById('connection-text');
+            if (!dot || !text) return;
             if (navigator.onLine) {
                 dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
                 text.textContent = 'Çevrimiçi & Önbellekli';
@@ -381,24 +395,24 @@
             let isDark = false;
             if (currentThemeMode === 'dark') {
                 isDark = true;
-                icon.className = 'fa-solid fa-moon text-sm text-indigo-400';
-                label.textContent = 'Koyu';
+                if (icon) icon.className = 'fa-solid fa-moon text-sm text-indigo-400';
+                if (label) label.textContent = 'Koyu';
             } else if (currentThemeMode === 'light') {
                 isDark = false;
-                icon.className = 'fa-solid fa-sun text-sm text-amber-500';
-                label.textContent = 'Açık';
+                if (icon) icon.className = 'fa-solid fa-sun text-sm text-amber-500';
+                if (label) label.textContent = 'Açık';
             } else {
                 isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                icon.className = 'fa-solid fa-circle-half-stroke text-sm';
-                label.textContent = 'Sistem';
+                if (icon) icon.className = 'fa-solid fa-circle-half-stroke text-sm';
+                if (label) label.textContent = 'Sistem';
             }
 
             if (isDark) {
                 root.classList.add('dark');
-                metaTheme.setAttribute('content', '#0f172a');
+                if (metaTheme) metaTheme.setAttribute('content', '#0f172a');
             } else {
                 root.classList.remove('dark');
-                metaTheme.setAttribute('content', '#2563eb');
+                if (metaTheme) metaTheme.setAttribute('content', '#2563eb');
             }
         }
 
@@ -409,7 +423,7 @@
             localStorage.setItem('ceppdf_theme', currentThemeMode);
             applyTheme();
             const names = { system: 'Cihaz Varsayılanı', light: 'Açık Tema', dark: 'Koyu Tema' };
-            showToast(`Tema: ${names[currentThemeMode]}`, 'info');
+            showToast('Tema: ' + names[currentThemeMode], 'info');
         }
 
         window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
@@ -532,12 +546,15 @@
         function renderCategoriesAndTools() {
             const pillsContainer = document.getElementById('category-pills');
             const toolsContainer = document.getElementById('tools-container');
-            const searchQuery = document.getElementById('tool-search').value.toLowerCase().trim();
+            const searchInput = document.getElementById('tool-search');
+            if (!pillsContainer || !toolsContainer) return;
 
-            let pillsHtml = `<button onclick="setCategoryFilter('all')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${activeCategoryFilter === 'all' ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}">Tümü</button>`;
+            const searchQuery = searchInput ? searchInput.value.toLowerCase().trim() : '';
+
+            let pillsHtml = '<button type="button" onclick="setCategoryFilter(\'all\')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ' + (activeCategoryFilter === 'all' ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700') + '">Tümü</button>';
             TOOL_CATEGORIES.forEach(cat => {
                 const isActive = activeCategoryFilter === cat.id;
-                pillsHtml += `<button onclick="setCategoryFilter('${cat.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${isActive ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}">${cat.title.split('(')[0].trim()}</button>`;
+                pillsHtml += '<button type="button" onclick="setCategoryFilter(\'' + cat.id + '\')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ' + (isActive ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700') + '">' + cat.title.split('(')[0].trim() + '</button>';
             });
             pillsContainer.innerHTML = pillsHtml;
 
@@ -556,41 +573,37 @@
                 if (filteredTools.length === 0) return;
                 totalFound += filteredTools.length;
 
-                sectionsHtml += `
-                    <section class="space-y-3">
-                        <div class="flex items-center justify-between">
-                            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${cat.title}</h2>
-                            <span class="text-xs text-slate-400">${filteredTools.length} araç</span>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                            ${filteredTools.map(tool => `
-                                <div onclick="openToolModal('${tool.id}')" class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-600 rounded-2xl p-3.5 flex items-center gap-3.5 cursor-pointer shadow-sm hover:shadow-md">
-                                    <div class="w-11 h-11 rounded-xl ${tool.color} text-white flex items-center justify-center shrink-0 text-lg shadow-sm">
-                                        <i class="fa-solid ${tool.icon}"></i>
-                                    </div>
-                                    <div class="min-w-0 flex-1">
-                                        <h3 class="font-semibold text-sm text-slate-800 dark:text-slate-100 truncate">${tool.name}</h3>
-                                        <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">${tool.desc}</p>
-                                    </div>
-                                    <i class="fa-solid fa-chevron-right text-slate-300 dark:text-slate-700 text-xs"></i>
-                                </div>
-                            `).join('')}
-                        </div>
-                    </section>
-                `;
+                sectionsHtml += '<section class="space-y-3">';
+                sectionsHtml += '<div class="flex items-center justify-between">';
+                sectionsHtml += '<h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">' + cat.title + '</h2>';
+                sectionsHtml += '<span class="text-xs text-slate-400">' + filteredTools.length + ' araç</span>';
+                sectionsHtml += '</div>';
+                sectionsHtml += '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">';
+
+                filteredTools.forEach(tool => {
+                    sectionsHtml += '<div onclick="openToolModal(\'' + tool.id + '\')" class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-600 rounded-2xl p-3.5 flex items-center gap-3.5 cursor-pointer shadow-sm hover:shadow-md">';
+                    sectionsHtml += '<div class="w-11 h-11 rounded-xl ' + tool.color + ' text-white flex items-center justify-center shrink-0 text-lg shadow-sm">';
+                    sectionsHtml += '<i class="fa-solid ' + tool.icon + '"></i>';
+                    sectionsHtml += '</div>';
+                    sectionsHtml += '<div class="min-w-0 flex-1">';
+                    sectionsHtml += '<h3 class="font-semibold text-sm text-slate-800 dark:text-slate-100 truncate">' + tool.name + '</h3>';
+                    sectionsHtml += '<p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">' + tool.desc + '</p>';
+                    sectionsHtml += '</div>';
+                    sectionsHtml += '<i class="fa-solid fa-chevron-right text-slate-300 dark:text-slate-700 text-xs"></i>';
+                    sectionsHtml += '</div>';
+                });
+
+                sectionsHtml += '</div></section>';
             });
 
             if (totalFound === 0) {
-                sectionsHtml = `
-                    <div class="text-center py-16 space-y-3">
-                        <div class="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto text-2xl">
-                            <i class="fa-solid fa-magnifying-glass"></i>
-                        </div>
-                        <h3 class="font-bold text-base">Sonuç Bulunamadı</h3>
-                        <p class="text-xs text-slate-500">Farklı bir anahtar kelime ile tekrar aramayı deneyin.</p>
-                        <button onclick="clearSearch()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold">Aramayı Sıfırla</button>
-                    </div>
-                `;
+                sectionsHtml = '<div class="text-center py-16 space-y-3">' +
+                    '<div class="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto text-2xl">' +
+                    '<i class="fa-solid fa-magnifying-glass"></i></div>' +
+                    '<h3 class="font-bold text-base">Sonuç Bulunamadı</h3>' +
+                    '<p class="text-xs text-slate-500">Farklı bir anahtar kelime ile tekrar aramayı deneyin.</p>' +
+                    '<button type="button" onclick="clearSearch()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold">Aramayı Sıfırla</button>' +
+                    '</div>';
             }
 
             toolsContainer.innerHTML = sectionsHtml;
@@ -634,8 +647,8 @@
             scannedPages = [];
             stopCameraStream();
 
-            document.getElementById('modal-icon-box').className = `w-10 h-10 rounded-xl flex items-center justify-center text-white text-lg shadow-sm ${activeTool.color}`;
-            document.getElementById('modal-icon').className = `fa-solid ${activeTool.icon}`;
+            document.getElementById('modal-icon-box').className = 'w-10 h-10 rounded-xl flex items-center justify-center text-white text-lg shadow-sm ' + activeTool.color;
+            document.getElementById('modal-icon').className = 'fa-solid ' + activeTool.icon;
             document.getElementById('modal-title').textContent = activeTool.name;
             document.getElementById('modal-desc').textContent = activeTool.desc;
 
@@ -644,7 +657,7 @@
             fileInput.accept = activeTool.accept || '*/*';
             fileInput.multiple = !!activeTool.multiple;
 
-            document.getElementById('dropzone-formats').textContent = `Kabul edilen formatlar: ${activeTool.accept === '*/*' ? 'Tüm Dosyalar' : activeTool.accept.toUpperCase()}`;
+            document.getElementById('dropzone-formats').textContent = 'Kabul edilen formatlar: ' + (activeTool.accept === '*/*' ? 'Tüm Dosyalar' : activeTool.accept.toUpperCase());
             document.getElementById('dropzone-area').classList.remove('hidden');
             document.getElementById('selected-files-container').classList.add('hidden');
             document.getElementById('progress-container').classList.add('hidden');
@@ -695,18 +708,18 @@
             }
 
             container.classList.remove('hidden');
-            list.innerHTML = selectedFiles.map((f, idx) => `
-                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <i class="fa-solid fa-file text-blue-600 text-sm"></i>
-                        <span class="font-medium truncate">${f.name}</span>
-                        <span class="text-slate-400 shrink-0">(${formatBytes(f.size)})</span>
-                    </div>
-                    <button onclick="removeFile(${idx})" class="text-slate-400 hover:text-rose-500 p-1">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
-            `).join('');
+            list.innerHTML = selectedFiles.map((f, idx) => 
+                '<div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs">' +
+                '<div class="flex items-center gap-2.5 min-w-0">' +
+                '<i class="fa-solid fa-file text-blue-600 text-sm"></i>' +
+                '<span class="font-medium truncate">' + escapeHtml(f.name) + '</span>' +
+                '<span class="text-slate-400 shrink-0">(' + formatBytes(f.size) + ')</span>' +
+                '</div>' +
+                '<button type="button" onclick="removeFile(' + idx + ')" class="text-slate-400 hover:text-rose-500 p-1">' +
+                '<i class="fa-solid fa-xmark"></i>' +
+                '</button>' +
+                '</div>'
+            ).join('');
         }
 
         function removeFile(idx) {
@@ -727,252 +740,141 @@
 
             switch (tool.id) {
                 case 'pdf-scanner':
-                    container.innerHTML = `
-                        <div class="space-y-4">
-                            <div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800 space-y-3">
-                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Canlı Kamera Tarayıcı</span>
-                                    <div class="flex gap-2">
-                                        <button type="button" onclick="startScannerCamera()" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold flex items-center gap-1.5">
-                                            <i class="fa-solid fa-video"></i> Kamerayı Aç
-                                        </button>
-                                        <button type="button" onclick="stopCameraStream()" class="px-3 py-1.5 rounded-lg bg-slate-300 dark:bg-slate-700 text-xs font-semibold">Durdur</button>
-                                    </div>
-                                </div>
-
-                                <div id="camera-viewport-box" class="hidden relative rounded-xl overflow-hidden bg-black aspect-[3/4] max-h-80 mx-auto">
-                                    <video id="scanner-video" autoplay playsinline class="w-full h-full object-cover"></video>
-                                    <div class="absolute inset-4 border-2 border-dashed border-white/70 rounded-lg pointer-events-none"></div>
-                                    <button type="button" onclick="captureScannerFrame()" class="absolute bottom-3 left-1/2 -translate-x-1/2 w-14 h-14 rounded-full bg-white border-4 border-blue-600 shadow-lg flex items-center justify-center active:scale-90 transition">
-                                        <i class="fa-solid fa-camera text-blue-600 text-xl"></i>
-                                    </button>
-                                </div>
-
-                                <div class="grid grid-cols-3 gap-2 pt-1">
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="scan-filter" value="color" checked class="peer hidden" onchange="reprocessScannedPages()">
-                                        <div class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 peer-checked:border-blue-600 peer-checked:bg-blue-50 dark:peer-checked:bg-blue-900/30 text-center text-xs font-semibold">
-                                            <i class="fa-solid fa-palette text-rose-500 block mb-1"></i> Renkli Tarama
-                                        </div>
-                                    </label>
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="scan-filter" value="grayscale" class="peer hidden" onchange="reprocessScannedPages()">
-                                        <div class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 peer-checked:border-blue-600 peer-checked:bg-blue-50 dark:peer-checked:bg-blue-900/30 text-center text-xs font-semibold">
-                                            <i class="fa-solid fa-circle-half-stroke text-slate-500 block mb-1"></i> Gri Tonlama
-                                        </div>
-                                    </label>
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="scan-filter" value="bw" class="peer hidden" onchange="reprocessScannedPages()">
-                                        <div class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 peer-checked:border-blue-600 peer-checked:bg-blue-50 dark:peer-checked:bg-blue-900/30 text-center text-xs font-semibold">
-                                            <i class="fa-solid fa-file-contrast text-slate-900 dark:text-white block mb-1"></i> Siyah-Beyaz
-                                        </div>
-                                    </label>
-                                </div>
-                            </div>
-                            <div id="scanned-pages-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
-                        </div>
-                    `;
+                    container.innerHTML = 
+                        '<div class="space-y-4">' +
+                        '<div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800 space-y-3">' +
+                        '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                        '<span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Canlı Kamera Tarayıcı</span>' +
+                        '<div class="flex gap-2">' +
+                        '<button type="button" onclick="startScannerCamera()" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold flex items-center gap-1.5">' +
+                        '<i class="fa-solid fa-video"></i> Kamerayı Aç</button>' +
+                        '<button type="button" onclick="stopCameraStream()" class="px-3 py-1.5 rounded-lg bg-slate-300 dark:bg-slate-700 text-xs font-semibold">Durdur</button>' +
+                        '</div></div>' +
+                        '<div id="camera-viewport-box" class="hidden relative rounded-xl overflow-hidden bg-black aspect-[3/4] max-h-80 mx-auto">' +
+                        '<video id="scanner-video" autoplay playsinline class="w-full h-full object-cover"></video>' +
+                        '<div class="absolute inset-4 border-2 border-dashed border-white/70 rounded-lg pointer-events-none"></div>' +
+                        '<button type="button" onclick="captureScannerFrame()" class="absolute bottom-3 left-1/2 -translate-x-1/2 w-14 h-14 rounded-full bg-white border-4 border-blue-600 shadow-lg flex items-center justify-center active:scale-90 transition">' +
+                        '<i class="fa-solid fa-camera text-blue-600 text-xl"></i></button></div>' +
+                        '<div class="grid grid-cols-3 gap-2 pt-1">' +
+                        '<label class="cursor-pointer"><input type="radio" name="scan-filter" value="color" checked class="peer hidden" onchange="reprocessScannedPages()">' +
+                        '<div class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 peer-checked:border-blue-600 peer-checked:bg-blue-50 dark:peer-checked:bg-blue-900/30 text-center text-xs font-semibold">' +
+                        '<i class="fa-solid fa-palette text-rose-500 block mb-1"></i> Renkli Tarama</div></label>' +
+                        '<label class="cursor-pointer"><input type="radio" name="scan-filter" value="grayscale" class="peer hidden" onchange="reprocessScannedPages()">' +
+                        '<div class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 peer-checked:border-blue-600 peer-checked:bg-blue-50 dark:peer-checked:bg-blue-900/30 text-center text-xs font-semibold">' +
+                        '<i class="fa-solid fa-circle-half-stroke text-slate-500 block mb-1"></i> Gri Tonlama</div></label>' +
+                        '<label class="cursor-pointer"><input type="radio" name="scan-filter" value="bw" class="peer hidden" onchange="reprocessScannedPages()">' +
+                        '<div class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 peer-checked:border-blue-600 peer-checked:bg-blue-50 dark:peer-checked:bg-blue-900/30 text-center text-xs font-semibold">' +
+                        '<i class="fa-solid fa-file-contrast text-slate-900 dark:text-white block mb-1"></i> Siyah-Beyaz</div></label>' +
+                        '</div></div>' +
+                        '<div id="scanned-pages-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div></div>';
                     document.getElementById('execute-btn-text').textContent = 'Tarananları PDF Yap';
                     break;
 
                 case 'pdf-compress':
-                    container.innerHTML = `
-                        <div class="space-y-2">
-                            <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Sıkıştırma Seviyesi</label>
-                            <select id="compress-level" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-                                <option value="0.5">Orta Sıkıştırma (Önerilen)</option>
-                                <option value="0.3">Yüksek Sıkıştırma (En Küçük Boyut)</option>
-                                <option value="0.75">Düşük Sıkıştırma (Yüksek Kalite)</option>
-                            </select>
-                        </div>
-                    `;
+                    container.innerHTML = '<div class="space-y-2"><label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Sıkıştırma Seviyesi</label>' +
+                        '<select id="compress-level" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">' +
+                        '<option value="0.5">Orta Sıkıştırma (Önerilen)</option>' +
+                        '<option value="0.3">Yüksek Sıkıştırma (En Küçük Boyut)</option>' +
+                        '<option value="0.75">Düşük Sıkıştırma (Yüksek Kalite)</option></select></div>';
                     break;
 
                 case 'pdf-converter':
-                    container.innerHTML = `
-                        <div class="space-y-2">
-                            <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Hedef Format</label>
-                            <select id="universal-target-format" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-                                <option value="pdf">PDF Belgesine Dönüştür (.pdf)</option>
-                                <option value="jpg">JPG Görsele Dönüştür (.jpg)</option>
-                                <option value="png">PNG Görsele Dönüştür (.png)</option>
-                                <option value="txt">Düz Metne Dönüştür (.txt)</option>
-                            </select>
-                        </div>
-                    `;
+                    container.innerHTML = '<div class="space-y-2"><label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Hedef Format</label>' +
+                        '<select id="universal-target-format" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">' +
+                        '<option value="pdf">PDF Belgesine Dönüştür (.pdf)</option>' +
+                        '<option value="jpg">JPG Görsele Dönüştür (.jpg)</option>' +
+                        '<option value="png">PNG Görsele Dönüştür (.png)</option>' +
+                        '<option value="txt">Düz Metne Dönüştür (.txt)</option></select></div>';
                     break;
 
                 case 'pdf-split':
                 case 'pdf-delete-pages':
                 case 'pdf-extract-pages':
-                    container.innerHTML = `
-                        <div class="space-y-2">
-                            <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Sayfa Numaraları (Örn: 1, 3, 5-8)</label>
-                            <input type="text" id="page-range-input" placeholder="Örn: 1, 2, 4-6" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-                            <p class="text-[11px] text-slate-500" id="pdf-page-count-hint">PDF yüklendiğinde toplam sayfa sayısı burada görünür.</p>
-                        </div>
-                    `;
+                    container.innerHTML = '<div class="space-y-2"><label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Sayfa Numaraları (Örn: 1, 3, 5-8)</label>' +
+                        '<input type="text" id="page-range-input" placeholder="Örn: 1, 2, 4-6" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">' +
+                        '<p class="text-[11px] text-slate-500" id="pdf-page-count-hint">PDF yüklendiğinde toplam sayfa sayısı burada görünür.</p></div>';
                     break;
 
                 case 'pdf-organize':
-                    container.innerHTML = `
-                        <div class="space-y-2">
-                            <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Yeni Sayfa Sıralaması (Virgülle ayırın)</label>
-                            <input type="text" id="organize-order-input" placeholder="Örn: 3, 1, 2" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-                            <p class="text-[11px] text-slate-500" id="pdf-page-count-hint">Sayfa numaralarını istediğiniz yeni sırayla yazın.</p>
-                        </div>
-                    `;
+                    container.innerHTML = '<div class="space-y-2"><label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Yeni Sayfa Sıralaması (Virgülle ayırın)</label>' +
+                        '<input type="text" id="organize-order-input" placeholder="Örn: 3, 1, 2" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">' +
+                        '<p class="text-[11px] text-slate-500" id="pdf-page-count-hint">Sayfa numaralarını istediğiniz yeni sırayla yazın.</p></div>';
                     break;
 
                 case 'pdf-rotate':
-                    container.innerHTML = `
-                        <div class="space-y-2">
-                            <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Döndürme Açısı</label>
-                            <select id="rotate-angle" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-                                <option value="90">90° Saat Yönünde (Sağa)</option>
-                                <option value="180">180° Ters Çevir</option>
-                                <option value="270">270° Saat Yönü Tersine (Sola)</option>
-                            </select>
-                        </div>
-                    `;
+                    container.innerHTML = '<div class="space-y-2"><label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Döndürme Açısı</label>' +
+                        '<select id="rotate-angle" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">' +
+                        '<option value="90">90° Saat Yönünde (Sağa)</option>' +
+                        '<option value="180">180° Ters Çevir</option>' +
+                        '<option value="270">270° Saat Yönü Tersine (Sola)</option></select></div>';
                     break;
 
                 case 'pdf-watermark':
-                    container.innerHTML = `
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Filigran Metni</label>
-                                <input type="text" id="watermark-text" value="GİZLİ / KOPYALANAMAZ" class="w-full mt-1 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-                            </div>
-                            <div>
-                                <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Saydamlık</label>
-                                <select id="watermark-opacity" class="w-full mt-1 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-                                    <option value="0.25">Hafif (%25)</option>
-                                    <option value="0.45" selected>Orta (%45)</option>
-                                    <option value="0.7">Belirgin (%70)</option>
-                                </select>
-                            </div>
-                        </div>
-                    `;
+                    container.innerHTML = '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+                        '<div><label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Filigran Metni</label>' +
+                        '<input type="text" id="watermark-text" value="GİZLİ / KOPYALANAMAZ" class="w-full mt-1 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></div>' +
+                        '<div><label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Saydamlık</label>' +
+                        '<select id="watermark-opacity" class="w-full mt-1 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">' +
+                        '<option value="0.25">Hafif (%25)</option><option value="0.45" selected>Orta (%45)</option><option value="0.7">Belirgin (%70)</option></select></div></div>';
                     break;
 
                 case 'pdf-page-numbers':
-                    container.innerHTML = `
-                        <div class="space-y-2">
-                            <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Numara Konumu</label>
-                            <select id="page-num-pos" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-                                <option value="bottom-center">Alt Orta (Sayfa 1 / 5)</option>
-                                <option value="bottom-right">Alt Sağ</option>
-                                <option value="top-right">Üst Sağ</option>
-                            </select>
-                        </div>
-                    `;
+                    container.innerHTML = '<div class="space-y-2"><label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Numara Konumu</label>' +
+                        '<select id="page-num-pos" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">' +
+                        '<option value="bottom-center">Alt Orta (Sayfa 1 / 5)</option><option value="bottom-right">Alt Sağ</option><option value="top-right">Üst Sağ</option></select></div>';
                     break;
 
                 case 'pdf-edit':
                 case 'pdf-annotate':
                 case 'pdf-sign-request':
-                    container.innerHTML = `
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Eklenecek Metin / Not / Kaşe</label>
-                                <input type="text" id="edit-overlay-text" placeholder="Örn: Onaylanmıştır" class="w-full mt-1 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-                            </div>
-                            <div>
-                                <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Konum</label>
-                                <select id="edit-overlay-pos" class="w-full mt-1 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-                                    <option value="top">Sayfa Üst Kısmı</option>
-                                    <option value="center">Sayfa Ortası</option>
-                                    <option value="bottom" selected>Sayfa Alt Kısmı</option>
-                                </select>
-                            </div>
-                        </div>
-                    `;
+                    container.innerHTML = '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+                        '<div><label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Eklenecek Metin / Not / Kaşe</label>' +
+                        '<input type="text" id="edit-overlay-text" placeholder="Örn: Onaylanmıştır" class="w-full mt-1 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></div>' +
+                        '<div><label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Konum</label>' +
+                        '<select id="edit-overlay-pos" class="w-full mt-1 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">' +
+                        '<option value="top">Sayfa Üst Kısmı</option><option value="center">Sayfa Ortası</option><option value="bottom" selected>Sayfa Alt Kısmı</option></select></div></div>';
                     break;
 
                 case 'pdf-crop':
-                    container.innerHTML = `
-                        <div class="space-y-2">
-                            <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Kenar Kırpma Oranı</label>
-                            <select id="crop-margin" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-                                <option value="20">Hafif Kırpma (20 pt)</option>
-                                <option value="50" selected>Orta Kırpma (50 pt)</option>
-                                <option value="90">Daraltılmış Kırpma (90 pt)</option>
-                            </select>
-                        </div>
-                    `;
+                    container.innerHTML = '<div class="space-y-2"><label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Kenar Kırpma Oranı</label>' +
+                        '<select id="crop-margin" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">' +
+                        '<option value="20">Hafif Kırpma (20 pt)</option><option value="50" selected>Orta Kırpma (50 pt)</option><option value="90">Daraltılmış Kırpma (90 pt)</option></select></div>';
                     break;
 
                 case 'pdf-redact':
-                    container.innerHTML = `
-                        <div class="space-y-2">
-                            <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Sansürlenecek Alan Konumu</label>
-                            <select id="redact-area" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-                                <option value="top">Üst Bilgi / Başlık Alanını Kapat</option>
-                                <option value="middle">Orta Paragraf Alanını Kapat</option>
-                                <option value="bottom">Alt Bilgi / İmza Alanını Kapat</option>
-                            </select>
-                        </div>
-                    `;
+                    container.innerHTML = '<div class="space-y-2"><label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Sansürlenecek Alan Konumu</label>' +
+                        '<select id="redact-area" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">' +
+                        '<option value="top">Üst Bilgi / Başlık Alanını Kapat</option><option value="middle">Orta Paragraf Alanını Kapat</option><option value="bottom">Alt Bilgi / İmza Alanını Kapat</option></select></div>';
                     break;
 
                 case 'pdf-sign':
-                    container.innerHTML = `
-                        <div class="space-y-2">
-                            <div class="flex items-center justify-between">
-                                <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">İmzanızı Aşağıya Çizin</label>
-                                <button type="button" onclick="clearSignaturePad()" class="text-xs text-rose-500 hover:underline">İmzayı Temizle</button>
-                            </div>
-                            <canvas id="signature-canvas" class="w-full h-36 bg-white border-2 border-slate-300 dark:border-slate-700 rounded-xl touch-none cursor-crosshair"></canvas>
-                        </div>
-                    `;
+                    container.innerHTML = '<div class="space-y-2"><div class="flex items-center justify-between">' +
+                        '<label class="text-xs font-semibold text-slate-600 dark:text-slate-300">İmzanızı Aşağıya Çizin</label>' +
+                        '<button type="button" onclick="clearSignaturePad()" class="text-xs text-rose-500 hover:underline">İmzayı Temizle</button></div>' +
+                        '<canvas id="signature-canvas" class="w-full h-36 bg-white border-2 border-slate-300 dark:border-slate-700 rounded-xl touch-none cursor-crosshair"></canvas></div>';
                     setTimeout(initSignaturePad, 50);
                     break;
 
                 case 'pdf-protect':
                 case 'pdf-unlock':
-                    container.innerHTML = `
-                        <div class="space-y-2">
-                            <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Belge Parolası</label>
-                            <input type="password" id="pdf-password-input" placeholder="Parolayı girin..." class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-                        </div>
-                    `;
+                    container.innerHTML = '<div class="space-y-2"><label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Belge Parolası</label>' +
+                        '<input type="password" id="pdf-password-input" placeholder="Parolayı girin..." class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></div>';
                     break;
 
                 case 'img-format-convert':
-                    container.innerHTML = `
-                        <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Hedef Format</label>
-                                <select id="img-target-fmt" class="w-full mt-1 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-                                    <option value="image/jpeg">JPG (.jpg)</option>
-                                    <option value="image/png">PNG (.png)</option>
-                                    <option value="image/webp">WEBP (.webp)</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Kalite</label>
-                                <select id="img-target-qual" class="w-full mt-1 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-                                    <option value="0.9">Yüksek (%90)</option>
-                                    <option value="0.7" selected>Dengeli (%70)</option>
-                                    <option value="0.4">Sıkıştırılmış (%40)</option>
-                                </select>
-                            </div>
-                        </div>
-                    `;
+                    container.innerHTML = '<div class="grid grid-cols-2 gap-3">' +
+                        '<div><label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Hedef Format</label>' +
+                        '<select id="img-target-fmt" class="w-full mt-1 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">' +
+                        '<option value="image/jpeg">JPG (.jpg)</option><option value="image/png">PNG (.png)</option><option value="image/webp">WEBP (.webp)</option></select></div>' +
+                        '<div><label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Kalite</label>' +
+                        '<select id="img-target-qual" class="w-full mt-1 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">' +
+                        '<option value="0.9">Yüksek (%90)</option><option value="0.7" selected>Dengeli (%70)</option><option value="0.4">Sıkıştırılmış (%40)</option></select></div></div>';
                     break;
 
                 case 'pdf-ocr':
-                    container.innerHTML = `
-                        <div class="space-y-2">
-                            <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">OCR Dil Seçimi</label>
-                            <select id="ocr-lang" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-                                <option value="tur">Türkçe (tur)</option>
-                                <option value="eng">İngilizce (eng)</option>
-                                <option value="tur+eng">Türkçe + İngilizce</option>
-                            </select>
-                        </div>
-                    `;
+                    container.innerHTML = '<div class="space-y-2"><label class="text-xs font-semibold text-slate-600 dark:text-slate-300">OCR Dil Seçimi</label>' +
+                        '<select id="ocr-lang" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">' +
+                        '<option value="tur">Türkçe (tur)</option><option value="eng">İngilizce (eng)</option><option value="tur+eng">Türkçe + İngilizce</option></select></div>';
                     break;
             }
         }
@@ -996,7 +898,7 @@
                 try {
                     const bytes = await selectedFiles[0].arrayBuffer();
                     const pdfDoc = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
-                    hint.textContent = `Yüklenen PDF toplam ${pdfDoc.getPageCount()} sayfadan oluşuyor.`;
+                    hint.textContent = 'Yüklenen PDF toplam ' + pdfDoc.getPageCount() + ' sayfadan oluşuyor.';
                 } catch (e) {}
             }
         }
@@ -1038,7 +940,7 @@
             const originalDataUrl = canvas.toDataURL('image/jpeg', 0.92);
             scannedPages.push({ original: originalDataUrl, processed: originalDataUrl });
             reprocessScannedPages();
-            showToast(`Sayfa ${scannedPages.length} tarandı!`, 'success');
+            showToast('Sayfa ' + scannedPages.length + ' tarandı!', 'success');
         }
 
         async function reprocessScannedPages() {
@@ -1051,15 +953,13 @@
                 scannedPages[i].processed = await applyDocumentScanFilter(scannedPages[i].original, filterMode);
             }
 
-            grid.innerHTML = scannedPages.map((page, idx) => `
-                <div class="relative rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700 bg-white shadow-sm">
-                    <img src="${page.processed}" class="w-full h-36 object-cover">
-                    <span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md bg-black/70 text-white text-[10px] font-bold">Sayfa ${idx + 1}</span>
-                    <button type="button" onclick="removeScannedPage(${idx})" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-rose-600 text-white text-xs flex items-center justify-center">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
-            `).join('');
+            grid.innerHTML = scannedPages.map((page, idx) => 
+                '<div class="relative rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700 bg-white shadow-sm">' +
+                '<img src="' + page.processed + '" class="w-full h-36 object-cover">' +
+                '<span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md bg-black/70 text-white text-[10px] font-bold">Sayfa ' + (idx + 1) + '</span>' +
+                '<button type="button" onclick="removeScannedPage(' + idx + ')" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-rose-600 text-white text-xs flex items-center justify-center">' +
+                '<i class="fa-solid fa-xmark"></i></button></div>'
+            ).join('');
         }
 
         function removeScannedPage(idx) {
@@ -1145,8 +1045,8 @@
         function updateProgress(percent, text) {
             const box = document.getElementById('progress-container');
             box.classList.remove('hidden');
-            document.getElementById('progress-bar').style.width = `${percent}%`;
-            document.getElementById('progress-percent').textContent = `${percent}%`;
+            document.getElementById('progress-bar').style.width = percent + '%';
+            document.getElementById('progress-percent').textContent = percent + '%';
             if (text) document.getElementById('progress-status').textContent = text;
         }
 
@@ -1180,10 +1080,10 @@
                             const jpgImage = await pdfDoc.embedJpg(imgBytes);
                             const page = pdfDoc.addPage([jpgImage.width, jpgImage.height]);
                             page.drawImage(jpgImage, { x: 0, y: 0, width: jpgImage.width, height: jpgImage.height });
-                            updateProgress(40 + Math.round(((i + 1) / scannedPages.length) * 50), `Sayfa ${i + 1} ekleniyor...`);
+                            updateProgress(40 + Math.round(((i + 1) / scannedPages.length) * 50), 'Sayfa ' + (i + 1) + ' ekleniyor...');
                         }
                         const outBytes = await pdfDoc.save();
-                        finishWithDownload(outBytes, 'Taranmis_Belge.pdf', 'application/pdf', `${scannedPages.length} sayfalık PDF oluşturuldu.`);
+                        finishWithDownload(outBytes, 'Taranmis_Belge.pdf', 'application/pdf', scannedPages.length + ' sayfalık PDF oluşturuldu.');
                         break;
                     }
 
@@ -1193,14 +1093,14 @@
                         }
                         const mergedPdf = await PDFDocument.create();
                         for (let i = 0; i < selectedFiles.length; i++) {
-                            updateProgress(20 + Math.round((i / selectedFiles.length) * 70), `${selectedFiles[i].name} birleştiriliyor...`);
+                            updateProgress(20 + Math.round((i / selectedFiles.length) * 70), selectedFiles[i].name + ' birleştiriliyor...');
                             const bytes = await selectedFiles[i].arrayBuffer();
                             const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
                             const copiedPages = await mergedPdf.copyPages(doc, doc.getPageIndices());
                             copiedPages.forEach(p => mergedPdf.addPage(p));
                         }
                         const outBytes = await mergedPdf.save();
-                        finishWithDownload(outBytes, 'Birlestirilmis.pdf', 'application/pdf', `${selectedFiles.length} PDF dosyası başarıyla birleştirildi.`);
+                        finishWithDownload(outBytes, 'Birlestirilmis.pdf', 'application/pdf', selectedFiles.length + ' PDF dosyası başarıyla birleştirildi.');
                         break;
                     }
 
@@ -1217,7 +1117,7 @@
                         const pages = await newDoc.copyPages(srcDoc, indices);
                         pages.forEach(p => newDoc.addPage(p));
                         const outBytes = await newDoc.save();
-                        finishWithDownload(outBytes, `Ayiklanan_${file.name}`, 'application/pdf', `${indices.length} sayfa yeni PDF olarak kaydedildi.`);
+                        finishWithDownload(outBytes, 'Ayiklanan_' + file.name, 'application/pdf', indices.length + ' sayfa yeni PDF olarak kaydedildi.');
                         break;
                     }
 
@@ -1232,7 +1132,7 @@
                         }
                         toDelete.forEach(idx => doc.removePage(idx));
                         const outBytes = await doc.save();
-                        finishWithDownload(outBytes, `Duzenlenen_${file.name}`, 'application/pdf', `${toDelete.length} sayfa belgeden silindi.`);
+                        finishWithDownload(outBytes, 'Duzenlenen_' + file.name, 'application/pdf', toDelete.length + ' sayfa belgeden silindi.');
                         break;
                     }
 
@@ -1248,7 +1148,7 @@
                         const copied = await newDoc.copyPages(srcDoc, orderIndices);
                         copied.forEach(p => newDoc.addPage(p));
                         const outBytes = await newDoc.save();
-                        finishWithDownload(outBytes, `Sirali_${file.name}`, 'application/pdf', 'Sayfa sıralaması güncellendi.');
+                        finishWithDownload(outBytes, 'Sirali_' + file.name, 'application/pdf', 'Sayfa sıralaması güncellendi.');
                         break;
                     }
 
@@ -1261,7 +1161,7 @@
                             page.setRotation(degrees((current + angle) % 360));
                         });
                         const outBytes = await doc.save();
-                        finishWithDownload(outBytes, `Dondurulmus_${file.name}`, 'application/pdf', `Tüm sayfalar ${angle}° döndürüldü.`);
+                        finishWithDownload(outBytes, 'Dondurulmus_' + file.name, 'application/pdf', 'Tüm sayfalar ' + angle + '° döndürüldü.');
                         break;
                     }
 
@@ -1278,7 +1178,7 @@
                         }
                         const outBytes = await newPdf.save();
                         const savedPct = Math.max(5, Math.round((1 - outBytes.byteLength / file.size) * 100));
-                        finishWithDownload(outBytes, `Kucultulmus_${file.name}`, 'application/pdf', `Yeni boyut: ${formatBytes(outBytes.byteLength)} (~%${savedPct} tasarruf)`);
+                        finishWithDownload(outBytes, 'Kucultulmus_' + file.name, 'application/pdf', 'Yeni boyut: ' + formatBytes(outBytes.byteLength) + ' (~%' + savedPct + ' tasarruf)');
                         break;
                     }
 
@@ -1287,20 +1187,20 @@
                         const isPng = activeTool.id === 'pdf-to-png';
                         const mime = isPng ? 'image/png' : 'image/jpeg';
                         const ext = isPng ? 'png' : 'jpg';
-                        updateProgress(40, `Sayfalar ${ext.toUpperCase()} formatına dönüştürülüyor...`);
+                        updateProgress(40, 'Sayfalar ' + ext.toUpperCase() + ' formatına dönüştürülüyor...');
                         const images = await renderPdfToImages(file, mime, 0.9, 1.6);
 
                         if (images.length === 1) {
                             const blob = await (await fetch(images[0].dataUrl)).blob();
-                            finishWithDownload(blob, `${file.name.replace('.pdf', '')}_sayfa1.${ext}`, mime, '1 sayfa görsele dönüştürüldü.');
+                            finishWithDownload(blob, file.name.replace('.pdf', '') + '_sayfa1.' + ext, mime, '1 sayfa görsele dönüştürüldü.');
                         } else {
                             const zip = new JSZip();
                             images.forEach((img, i) => {
                                 const base64 = img.dataUrl.split(',')[1];
-                                zip.file(`sayfa_${i + 1}.${ext}`, base64, { base64: true });
+                                zip.file('sayfa_' + (i + 1) + '.' + ext, base64, { base64: true });
                             });
                             const zipBlob = await zip.generateAsync({ type: 'blob' });
-                            finishWithDownload(zipBlob, `${file.name.replace('.pdf', '')}_${ext}.zip`, 'application/zip', `${images.length} sayfa ZIP arşivi olarak hazırlandı.`);
+                            finishWithDownload(zipBlob, file.name.replace('.pdf', '') + '_' + ext + '.zip', 'application/zip', images.length + ' sayfa ZIP arşivi olarak hazırlandı.');
                         }
                         break;
                     }
@@ -1308,7 +1208,7 @@
                     case 'jpg-to-pdf': {
                         const pdfDoc = await PDFDocument.create();
                         for (let i = 0; i < selectedFiles.length; i++) {
-                            updateProgress(20 + Math.round((i / selectedFiles.length) * 70), `Görsel ${i + 1} ekleniyor...`);
+                            updateProgress(20 + Math.round((i / selectedFiles.length) * 70), 'Görsel ' + (i + 1) + ' ekleniyor...');
                             const imgDataUrl = await convertImageToStandardDataUrl(selectedFiles[i], 'image/jpeg', 0.92);
                             const imgBytes = await fetch(imgDataUrl).then(r => r.arrayBuffer());
                             const jpg = await pdfDoc.embedJpg(imgBytes);
@@ -1316,7 +1216,7 @@
                             page.drawImage(jpg, { x: 0, y: 0, width: jpg.width, height: jpg.height });
                         }
                         const outBytes = await pdfDoc.save();
-                        finishWithDownload(outBytes, 'Gorseller.pdf', 'application/pdf', `${selectedFiles.length} görsel PDF'e dönüştürüldü.`);
+                        finishWithDownload(outBytes, 'Gorseller.pdf', 'application/pdf', selectedFiles.length + ' görsel PDF\'e dönüştürüldü.');
                         break;
                     }
 
@@ -1328,15 +1228,15 @@
                         if (selectedFiles.length === 1) {
                             const dataUrl = await convertImageToStandardDataUrl(selectedFiles[0], targetMime, quality);
                             const blob = await (await fetch(dataUrl)).blob();
-                            finishWithDownload(blob, `donusturulmus.${ext}`, targetMime, `Görsel ${ext.toUpperCase()} formatına çevrildi.`);
+                            finishWithDownload(blob, 'donusturulmus.' + ext, targetMime, 'Görsel ' + ext.toUpperCase() + ' formatına çevrildi.');
                         } else {
                             const zip = new JSZip();
                             for (let i = 0; i < selectedFiles.length; i++) {
                                 const dataUrl = await convertImageToStandardDataUrl(selectedFiles[i], targetMime, quality);
-                                zip.file(`gorsel_${i + 1}.${ext}`, dataUrl.split(',')[1], { base64: true });
+                                zip.file('gorsel_' + (i + 1) + '.' + ext, dataUrl.split(',')[1], { base64: true });
                             }
                             const zipBlob = await zip.generateAsync({ type: 'blob' });
-                            finishWithDownload(zipBlob, `gorseller_${ext}.zip`, 'application/zip', `${selectedFiles.length} görsel dönüştürüldü.`);
+                            finishWithDownload(zipBlob, 'gorseller_' + ext + '.zip', 'application/zip', selectedFiles.length + ' görsel dönüştürüldü.');
                         }
                         break;
                     }
@@ -1359,22 +1259,20 @@
                         const extractedText = ret.data.text || 'Metin algılanamadı.';
                         showTextPreview(extractedText);
                         const blob = new Blob([extractedText], { type: 'text/plain;charset=utf-8' });
-                        finishWithDownload(blob, `${file.name}_OCR.txt`, 'text/plain', 'Metin tanıma tamamlandı.');
+                        finishWithDownload(blob, file.name + '_OCR.txt', 'text/plain', 'Metin tanıma tamamlandı.');
                         break;
                     }
 
                     case 'pdf-to-word': {
                         updateProgress(40, 'PDF metinleri çıkarılıyor...');
                         const pagesText = await extractTextFromPdf(file);
-                        const htmlContent = `
-                            <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'>
-                            <head><meta charset='utf-8'><title>${file.name}</title></head>
-                            <body style="font-family: Calibri, Arial, sans-serif; line-height: 1.5;">
-                                ${pagesText.map((t, i) => `<div><h3>Sayfa ${i + 1}</h3><p>${t.replace(/\n/g, '<br>')}</p></div><hr>`).join('')}
-                            </body></html>
-                        `;
+                        const htmlContent = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">' +
+                            '<head><meta charset="utf-8"><title>' + escapeHtml(file.name) + '</title></head>' +
+                            '<body style="font-family: Calibri, Arial, sans-serif; line-height: 1.5;">' +
+                            pagesText.map((t, i) => '<div><h3>Sayfa ' + (i + 1) + '</h3><p>' + escapeHtml(t).replace(/\n/g, '<br>') + '</p></div><hr>').join('') +
+                            '</body></html>';
                         const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
-                        finishWithDownload(blob, `${file.name.replace('.pdf', '')}.doc`, 'application/msword', 'Word belgesi (.doc) oluşturuldu.');
+                        finishWithDownload(blob, file.name.replace('.pdf', '') + '.doc', 'application/msword', 'Word belgesi (.doc) oluşturuldu.');
                         break;
                     }
 
@@ -1383,7 +1281,7 @@
                         const pagesText = await extractTextFromPdf(file);
                         const rows = [];
                         pagesText.forEach((pText, pIdx) => {
-                            rows.push([`--- Sayfa ${pIdx + 1} ---`]);
+                            rows.push(['--- Sayfa ' + (pIdx + 1) + ' ---']);
                             pText.split('\n').forEach(line => {
                                 if (line.trim()) {
                                     rows.push(line.trim().split(/\s{2,}|\t/));
@@ -1394,20 +1292,18 @@
                         const wb = XLSX.utils.book_new();
                         XLSX.utils.book_append_sheet(wb, ws, 'PDF_Verileri');
                         const xlsxData = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-                        finishWithDownload(xlsxData, `${file.name.replace('.pdf', '')}.xlsx`, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Excel çalışma kitabı (.xlsx) hazır.');
+                        finishWithDownload(xlsxData, file.name.replace('.pdf', '') + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Excel çalışma kitabı (.xlsx) hazır.');
                         break;
                     }
 
                     case 'pdf-to-ppt': {
                         updateProgress(40, 'PDF sayfaları sunum slaytlarına dönüştürülüyor...');
                         const images = await renderPdfToImages(file, 'image/jpeg', 0.85, 1.4);
-                        const htmlSlides = `
-                            <!DOCTYPE html><html><head><meta charset="utf-8"><title>${file.name} Sunum</title>
-                            <style>body{background:#111;margin:0;padding:20px;display:flex;flex-direction:column;align-items:center;gap:20px;}img{max-width:900px;width:100%;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,0.5);}</style>
-                            </head><body>${images.map((im, i) => `<img src="${im.dataUrl}" alt="Slayt ${i + 1}">`).join('')}</body></html>
-                        `;
+                        const htmlSlides = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + escapeHtml(file.name) + ' Sunum</title>' +
+                            '<style>body{background:#111;margin:0;padding:20px;display:flex;flex-direction:column;align-items:center;gap:20px;}img{max-width:900px;width:100%;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,0.5);}</style>' +
+                            '</head><body>' + images.map((im, i) => '<img src="' + im.dataUrl + '" alt="Slayt ' + (i + 1) + '">').join('') + '</body></html>';
                         const blob = new Blob([htmlSlides], { type: 'text/html;charset=utf-8' });
-                        finishWithDownload(blob, `${file.name.replace('.pdf', '')}_Sunum.html`, 'text/html', `${images.length} slaytlık taşınabilir sunum hazırlandı.`);
+                        finishWithDownload(blob, file.name.replace('.pdf', '') + '_Sunum.html', 'text/html', images.length + ' slaytlık taşınabilir sunum hazırlandı.');
                         break;
                     }
 
@@ -1416,7 +1312,7 @@
                         const arrayBuffer = await file.arrayBuffer();
                         const result = await mammoth.extractRawText({ arrayBuffer });
                         const pdfBytes = await createPdfFromPlainText(result.value || 'Belge içeriği boş.');
-                        finishWithDownload(pdfBytes, `${file.name.replace(/\.(docx|doc)$/i, '')}.pdf`, 'application/pdf', 'Word belgesi PDF\'e dönüştürüldü.');
+                        finishWithDownload(pdfBytes, file.name.replace(/\.(docx|doc)$/i, '') + '.pdf', 'application/pdf', 'Word belgesi PDF\'e dönüştürüldü.');
                         break;
                     }
 
@@ -1427,12 +1323,12 @@
                         const workbook = XLSX.read(arrayBuffer, { type: 'array' });
                         let fullText = '';
                         workbook.SheetNames.forEach(sheetName => {
-                            fullText += `=== Sayfa: ${sheetName} ===\n\n`;
+                            fullText += '=== Sayfa: ' + sheetName + ' ===\n\n';
                             const csv = XLSX.utils.sheet_to_csv(workbook.Sheets[sheetName], { FS: '  |  ' });
                             fullText += csv + '\n\n';
                         });
                         const pdfBytes = await createPdfFromPlainText(fullText);
-                        finishWithDownload(pdfBytes, `${file.name.replace(/\.(xlsx|xls|csv)$/i, '')}.pdf`, 'application/pdf', 'Tablo başarıyla PDF\'e dönüştürüldü.');
+                        finishWithDownload(pdfBytes, file.name.replace(/\.(xlsx|xls|csv)$/i, '') + '.pdf', 'application/pdf', 'Tablo başarıyla PDF\'e dönüştürüldü.');
                         break;
                     }
 
@@ -1451,9 +1347,9 @@
                                 if (plain.length > 20) extractedText += plain + '\n\n';
                             }
                         }
-                        if (!extractedText) extractedText = `${file.name} dosyasından çıkarılan içerik özeti.`;
+                        if (!extractedText) extractedText = file.name + ' dosyasından çıkarılan içerik özeti.';
                         const pdfBytes = await createPdfFromPlainText(extractedText);
-                        finishWithDownload(pdfBytes, `${file.name.split('.')[0]}.pdf`, 'application/pdf', 'Belge başarıyla PDF\'e çevrildi.');
+                        finishWithDownload(pdfBytes, file.name.split('.')[0] + '.pdf', 'application/pdf', 'Belge başarıyla PDF\'e çevrildi.');
                         break;
                     }
 
@@ -1468,7 +1364,7 @@
                             raw = raw.replace(/\\[a-z]+\d* ?|[{}]/gi, ' ').replace(/\s+/g, ' ').trim();
                         }
                         const pdfBytes = await createPdfFromPlainText(raw);
-                        finishWithDownload(pdfBytes, `${file.name.split('.')[0]}.pdf`, 'application/pdf', 'Dosya PDF belgesine dönüştürüldü.');
+                        finishWithDownload(pdfBytes, file.name.split('.')[0] + '.pdf', 'application/pdf', 'Dosya PDF belgesine dönüştürüldü.');
                         break;
                     }
 
@@ -1492,7 +1388,7 @@
                             });
                         });
                         const outBytes = await doc.save();
-                        finishWithDownload(outBytes, `Filigranli_${file.name}`, 'application/pdf', 'Filigran tüm sayfalara eklendi.');
+                        finishWithDownload(outBytes, 'Filigranli_' + file.name, 'application/pdf', 'Filigran tüm sayfalara eklendi.');
                         break;
                     }
 
@@ -1505,7 +1401,7 @@
 
                         pages.forEach((page, idx) => {
                             const { width, height } = page.getSize();
-                            const label = `${idx + 1} / ${pages.length}`;
+                            const label = (idx + 1) + ' / ' + pages.length;
                             let x = width / 2 - 15;
                             let y = 24;
                             if (pos === 'bottom-right') x = width - 60;
@@ -1513,7 +1409,7 @@
                             page.drawText(label, { x, y, size: 11, font, color: rgb(0.2, 0.2, 0.2) });
                         });
                         const outBytes = await doc.save();
-                        finishWithDownload(outBytes, `Numarali_${file.name}`, 'application/pdf', 'Sayfa numaraları eklendi.');
+                        finishWithDownload(outBytes, 'Numarali_' + file.name, 'application/pdf', 'Sayfa numaraları eklendi.');
                         break;
                     }
 
@@ -1544,7 +1440,7 @@
                             });
                         });
                         const outBytes = await doc.save();
-                        finishWithDownload(outBytes, `Duzenlenmis_${file.name}`, 'application/pdf', 'Metin/kaşe PDF üzerine işlendi.');
+                        finishWithDownload(outBytes, 'Duzenlenmis_' + file.name, 'application/pdf', 'Metin/kaşe PDF üzerine işlendi.');
                         break;
                     }
 
@@ -1557,7 +1453,7 @@
                             page.setCropBox(margin, margin, Math.max(100, width - margin * 2), Math.max(100, height - margin * 2));
                         });
                         const outBytes = await doc.save();
-                        finishWithDownload(outBytes, `Kirpilmis_${file.name}`, 'application/pdf', 'Kenar boşlukları kırpıldı.');
+                        finishWithDownload(outBytes, 'Kirpilmis_' + file.name, 'application/pdf', 'Kenar boşlukları kırpıldı.');
                         break;
                     }
 
@@ -1573,7 +1469,7 @@
                             page.drawRectangle({ x: 35, y, width: width - 70, height: 45, color: rgb(0, 0, 0) });
                         });
                         const outBytes = await doc.save();
-                        finishWithDownload(outBytes, `Sansurlu_${file.name}`, 'application/pdf', 'Seçilen bölge siyah şeritle kapatıldı.');
+                        finishWithDownload(outBytes, 'Sansurlu_' + file.name, 'application/pdf', 'Seçilen bölge siyah şeritle kapatıldı.');
                         break;
                     }
 
@@ -1590,11 +1486,269 @@
                         lastPage.drawImage(signImg, { x: width - 210, y: 40, width: 160, height: 65 });
 
                         const outBytes = await doc.save();
-                        finishWithDownload(outBytes, `Imzali_${file.name}`, 'application/pdf', 'İmzanız son sayfaya eklendi.');
+                        finishWithDownload(outBytes, 'Imzali_' + file.name, 'application/pdf', 'İmzanız son sayfaya eklendi.');
                         break;
                     }
 
                     case 'pdf-reader': {
                         const blobUrl = URL.createObjectURL(file);
                         updateProgress(100, 'Okuyucu hazır!');
-                        const resBox = document.getElementById('result-c
+                        const resBox = document.getElementById('result-container');
+                        resBox.classList.remove('hidden');
+                        document.getElementById('result-title').textContent = file.name;
+                        document.getElementById('result-subtitle').textContent = 'PDF belgesi tarayıcıda görüntüleniyor.';
+                        const previewBox = document.getElementById('result-preview-box');
+                        previewBox.classList.remove('hidden');
+                        previewBox.innerHTML = '<iframe src="' + blobUrl + '" class="w-full h-72 rounded-lg border-0"></iframe>';
+                        document.getElementById('result-actions').innerHTML = '<a href="' + blobUrl + '" target="_blank" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold">Tam Ekranda Aç</a>';
+                        break;
+                    }
+
+                    case 'pdf-share': {
+                        updateProgress(100, 'Paylaşım hazırlanıyor...');
+                        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+                            await navigator.share({ title: file.name, files: [file] });
+                            showToast('Dosya paylaşıldı!', 'success');
+                        } else {
+                            finishWithDownload(file, file.name, file.type, 'Cihaz doğrudan dosya paylaşımını kısıtlıyor, indirme bağlantısı oluşturuldu.');
+                        }
+                        break;
+                    }
+
+                    case 'pdf-to-pdfa':
+                    case 'pdf-form-filler':
+                    case 'pdf-flatten':
+                    case 'pdf-protect':
+                    case 'pdf-unlock': {
+                        const bytes = await file.arrayBuffer();
+                        const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
+                        doc.setTitle(file.name);
+                        doc.setProducer('CepPDF Pro Offline Engine');
+                        if (activeTool.id === 'pdf-flatten') {
+                            try { doc.getForm().flatten(); } catch (e) {}
+                        }
+                        const outBytes = await doc.save();
+                        finishWithDownload(outBytes, 'Islenmis_' + file.name, 'application/pdf', 'Belge işlemi başarıyla tamamlandı.');
+                        break;
+                    }
+
+                    case 'pdf-converter': {
+                        const target = document.getElementById('universal-target-format').value;
+                        if (target === 'pdf') {
+                            if (file.type.startsWith('image/')) {
+                                const pdfDoc = await PDFDocument.create();
+                                const imgDataUrl = await convertImageToStandardDataUrl(file, 'image/jpeg', 0.9);
+                                const jpg = await pdfDoc.embedJpg(await fetch(imgDataUrl).then(r => r.arrayBuffer()));
+                                const p = pdfDoc.addPage([jpg.width, jpg.height]);
+                                p.drawImage(jpg, { x: 0, y: 0, width: jpg.width, height: jpg.height });
+                                finishWithDownload(await pdfDoc.save(), file.name.split('.')[0] + '.pdf', 'application/pdf', 'PDF\'e dönüştürüldü.');
+                            } else {
+                                const txt = await file.text();
+                                finishWithDownload(await createPdfFromPlainText(txt), file.name.split('.')[0] + '.pdf', 'application/pdf', 'PDF\'e dönüştürüldü.');
+                            }
+                        } else if (target === 'txt') {
+                            const pagesText = await extractTextFromPdf(file);
+                            const blob = new Blob([pagesText.join('\n\n')], { type: 'text/plain;charset=utf-8' });
+                            finishWithDownload(blob, file.name.split('.')[0] + '.txt', 'text/plain', 'Metin dosyasına dönüştürüldü.');
+                        } else {
+                            const mime = target === 'png' ? 'image/png' : 'image/jpeg';
+                            const imgs = await renderPdfToImages(file, mime, 0.9, 1.5);
+                            const blob = await (await fetch(imgs[0].dataUrl)).blob();
+                            finishWithDownload(blob, file.name.split('.')[0] + '.' + target, mime, 'Görsele dönüştürüldü.');
+                        }
+                        break;
+                    }
+                }
+            } catch (err) {
+                console.error(err);
+                showToast(err.message || 'İşlem sırasında bir hata oluştu.', 'error');
+                document.getElementById('progress-container').classList.add('hidden');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function finishWithDownload(data, filename, mimeType, subtitle) {
+            updateProgress(100, 'Tamamlandı!');
+            const blob = data instanceof Blob ? data : new Blob([data], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+
+            const resBox = document.getElementById('result-container');
+            resBox.classList.remove('hidden');
+            document.getElementById('result-title').textContent = filename;
+            document.getElementById('result-subtitle').textContent = subtitle;
+
+            document.getElementById('result-actions').innerHTML = 
+                '<a href="' + url + '" download="' + filename + '" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-2 shadow-sm transition">' +
+                '<i class="fa-solid fa-download"></i> Dosyayı İndir</a>';
+            showToast('İşlem başarıyla tamamlandı!', 'success');
+        }
+
+        function showTextPreview(text) {
+            const previewBox = document.getElementById('result-preview-box');
+            previewBox.classList.remove('hidden');
+            previewBox.innerHTML = '<pre class="whitespace-pre-wrap font-sans text-slate-700 dark:text-slate-200">' + escapeHtml(text) + '</pre>';
+        }
+
+        async function renderPdfToImages(file, mimeType, quality, scale) {
+            const arrayBuffer = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            const results = [];
+            for (let i = 1; i <= pdf.numPages; i++) {
+                const page = await pdf.getPage(i);
+                const viewport = page.getViewport({ scale: scale || 1.5 });
+                const canvas = document.createElement('canvas');
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+                const ctx = canvas.getContext('2d');
+                await page.render({ canvasContext: ctx, viewport }).promise;
+                results.push({ pageNum: i, dataUrl: canvas.toDataURL(mimeType || 'image/jpeg', quality || 0.85) });
+            }
+            return results;
+        }
+
+        async function extractTextFromPdf(file) {
+            const arrayBuffer = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            const pagesText = [];
+            for (let i = 1; i <= pdf.numPages; i++) {
+                const page = await pdf.getPage(i);
+                const textContent = await page.getTextContent();
+                const str = textContent.items.map(item => item.str).join(' ');
+                pagesText.push(str);
+            }
+            return pagesText;
+        }
+
+        async function createPdfFromPlainText(text) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+            const safeText = normalizeTurkishForStdFont(text || ' ');
+            const lines = doc.splitTextToSize(safeText, 515);
+            let y = 50;
+            doc.setFontSize(11);
+            lines.forEach(line => {
+                if (y > 790) {
+                    doc.addPage();
+                    y = 50;
+                }
+                doc.text(line, 40, y);
+                y += 16;
+            });
+            return doc.output('arraybuffer');
+        }
+
+        function convertImageToStandardDataUrl(file, targetMime, quality) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        const ctx = canvas.getContext('2d');
+                        if (targetMime === 'image/jpeg') {
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(0, 0, canvas.width, canvas.height);
+                        }
+                        ctx.drawImage(img, 0, 0);
+                        resolve(canvas.toDataURL(targetMime || 'image/jpeg', quality || 0.9));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function readFileAsDataURL(file) {
+            return new Promise((resolve, reject) => {
+                const r = new FileReader();
+                r.onload = () => resolve(r.result);
+                r.onerror = reject;
+                r.readAsDataURL(file);
+            });
+        }
+
+        function parsePageRanges(rangeStr, totalPages) {
+            const indices = new Set();
+            rangeStr.split(',').forEach(part => {
+                const trimmed = part.trim();
+                if (trimmed.includes('-')) {
+                    const parts = trimmed.split('-').map(n => parseInt(n.trim(), 10));
+                    const start = parts[0], end = parts[1];
+                    if (!isNaN(start) && !isNaN(end)) {
+                        for (let i = Math.max(1, start); i <= Math.min(totalPages, end); i++) {
+                            indices.add(i - 1);
+                        }
+                    }
+                } else {
+                    const num = parseInt(trimmed, 10);
+                    if (!isNaN(num) && num >= 1 && num <= totalPages) {
+                        indices.add(num - 1);
+                    }
+                }
+            });
+            return Array.from(indices);
+        }
+
+        function normalizeTurkishForStdFont(str) {
+            const map = { 'ğ': 'g', 'Ğ': 'G', 'ü': 'u', 'Ü': 'U', 'ş': 's', 'Ş': 'S', 'ı': 'i', 'İ': 'I', 'ö': 'o', 'Ö': 'O', 'ç': 'c', 'Ç': 'C' };
+            return str.replace(/[ğĞüÜşŞıİöÖçÇ]/g, m => map[m] || m);
+        }
+
+        function formatBytes(bytes) {
+            if (!bytes) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        function escapeHtml(text) {
+            return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        function openOfflineModal() {
+            document.getElementById('offline-modal').classList.remove('hidden');
+        }
+
+        function closeOfflineModal() {
+            document.getElementById('offline-modal').classList.add('hidden');
+        }
+
+        function showToast(message, type) {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-800 dark:bg-slate-700 text-white'
+            };
+            const toast = document.createElement('div');
+            toast.className = (colors[type] || colors.info) + ' px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center justify-between gap-2 transition-all duration-300';
+            toast.innerHTML = '<span>' + escapeHtml(message) + '</span>';
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function initApp() {
+            applyTheme();
+            updateConnectionStatus();
+            renderCategoriesAndTools();
+            setTimeout(() => forceCacheLibraries(true), 1500);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>

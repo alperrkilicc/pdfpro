@@ -204,19 +204,16 @@
             </div>
 
             <div class="flex items-center gap-1.5 sm:gap-2">
-                <!-- PWA Yükle Butonu -->
                 <button id="pwa-install-btn" type="button" onclick="triggerPwaInstall()" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">
                     <i class="fa-solid fa-mobile-screen-button"></i>
                     <span>Uygulamayı Yükle</span>
                 </button>
 
-                <!-- Çevrimdışı Paket / Kurulum Bilgisi -->
                 <button type="button" onclick="openOfflineModal()" title="Çevrimdışı Paket ve Kurulum" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition relative">
                     <i class="fa-solid fa-cloud-arrow-down text-sm"></i>
                     <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900"></span>
                 </button>
 
-                <!-- Tema Değiştirici -->
                 <button id="theme-toggle-btn" type="button" onclick="cycleTheme()" title="Tema Değiştir (Sistem / Açık / Koyu)" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5">
                     <i id="theme-icon" class="fa-solid fa-circle-half-stroke text-sm"></i>
                     <span id="theme-label" class="text-xs font-semibold">Sistem</span>
@@ -251,7 +248,7 @@
             <div class="flex items-center gap-3">
                 <button type="button" onclick="openOfflineModal()" class="text-blue-600 dark:text-blue-400 hover:underline font-medium">Çevrimdışı Kurulum & Önbellek</button>
                 <span>•</span>
-                <span id="sw-status-text">Motor v10.0</span>
+                <span id="sw-status-text">Motor v12.0</span>
             </div>
         </div>
     </footer>
@@ -345,11 +342,11 @@
             <div class="p-5 space-y-4 text-sm max-h-[80vh] overflow-y-auto">
                 <div class="p-4 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 space-y-2">
                     <div class="flex items-center justify-between">
-                        <span class="font-bold text-blue-900 dark:text-blue-200">Yüksek Doğruluklu Yerel Motor</span>
+                        <span class="font-bold text-blue-900 dark:text-blue-200">Tasarım Korumalı Yerel Motor</span>
                         <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-500 text-white">Aktif</span>
                     </div>
                     <p class="text-xs text-blue-800 dark:text-blue-300 leading-relaxed">
-                        Gelişmiş OpenXML (.docx / .pptx), Koordinat Tabanlı Tablo Analizi ve Yüksek Çözünürlüklü Türkçe Mizanpaj motorları cihazınıza kaydedilir. Dosyalarınız asla dış sunuculara gönderilmez.
+                        Hücre birleştirme (merge), arka plan renkleri, kenarlık çizgileri, slayt oranları ve Türkçe karakterli PDF yazım motorları cihazınızda çalışır.
                     </p>
                     <button type="button" onclick="forceCacheLibraries(false)" id="force-cache-btn" class="w-full py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition flex items-center justify-center gap-2">
                         <i class="fa-solid fa-rotate"></i> Tüm Kütüphaneleri Şimdi Önbelleğe Al
@@ -387,7 +384,7 @@
             pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
 
-        const CACHE_NAME = 'ceppdf-pro-offline-v10';
+        const CACHE_NAME = 'ceppdf-pro-offline-v12';
         const ASSETS_TO_CACHE = [
             './',
             './index.html',
@@ -409,7 +406,7 @@
                 navigator.serviceWorker.register('./sw.js').then((reg) => {
                     reg.update();
                     const statusEl = document.getElementById('sw-status-text');
-                    if (statusEl) statusEl.textContent = 'Motor v10.0';
+                    if (statusEl) statusEl.textContent = 'Motor v12.0';
                 }).catch(() => {
                     forceCacheLibraries(true);
                 });
@@ -585,7 +582,7 @@
                 title: 'PDF\'ten Office\'e',
                 tools: [
                     { id: 'pdf-to-word', name: 'PDF Word Çevirme (.docx)', desc: 'PDF mizanpajını, başlıklarını ve tablolarını gerçek Word (.docx) belgesine dönüştürün.', icon: 'fa-file-word', color: 'bg-blue-600', accept: '.pdf', multiple: false },
-                    { id: 'pdf-to-excel', name: 'PDF Excel Çevirme (.xlsx)', desc: 'PDF içindeki tabloları sütun hizalamasıyla gerçek Excel (.xlsx) sayfalarına aktarın.', icon: 'fa-file-excel', color: 'bg-emerald-600', accept: '.pdf', multiple: false },
+                    { id: 'pdf-to-excel', name: 'PDF Excel Çevirme (.xlsx)', desc: 'Tablo renkleri, kenarlıklar ve hücre birleştirmeleriyle birebir Excel (.xlsx) oluşturun.', icon: 'fa-file-excel', color: 'bg-emerald-600', accept: '.pdf', multiple: false },
                     { id: 'pdf-to-ppt', name: 'PDF\'i PPT\'ye Çevirme (.pptx)', desc: 'Her PDF sayfasını yüksek çözünürlüklü gerçek PowerPoint (.pptx) slaydına dönüştürün.', icon: 'fa-file-powerpoint', color: 'bg-orange-600', accept: '.pdf', multiple: false }
                 ]
             },
@@ -891,6 +888,14 @@
                         '<select id="word-convert-mode" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">' +
                         '<option value="layout">Akıllı Mizanpaj & Tablo Koruma (Önerilen .docx)</option>' +
                         '<option value="hybrid">Hibrit: Düzenlenebilir Metin + Sayfa Görseli (.docx)</option></select></div>';
+                    break;
+
+                case 'pdf-to-excel':
+                    container.innerHTML = '<div class="space-y-2"><label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Excel Tablo Tasarım Modu</label>' +
+                        '<select id="excel-design-mode" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">' +
+                        '<option value="full-design">Tam Tasarım Korumalı (Hücre Birleştirme, Renk & Kenarlık)</option>' +
+                        '<option value="clean-grid">Sadeleştirilmiş Tablo Izgarası (Kenarlıklı & Hizalı)</option></select>' +
+                        '<p class="text-[11px] text-slate-500">PDF içindeki dolgu renkleri, başlık birleştirmeleri ve çizgiler otomatik algılanır.</p></div>';
                     break;
 
                 case 'pdf-compress':
@@ -1591,7 +1596,7 @@
         }
 
         /* =========================================================================
-           GELİŞMİŞ KOORDİNAT TABANLI MİZANPAJ & OOXML (.DOCX / .PPTX) MOTORU
+           GELİŞMİŞ TASARIM KORUMALI EXCEL (.XLSX) & OOXML MİZANPAJ MOTORU
            ========================================================================= */
 
         function xmlEscape(str) {
@@ -1603,8 +1608,162 @@
                 .replace(/'/g, '&apos;');
         }
 
-        // PDF sayfalarından X/Y koordinatlı satır, paragraf, başlık ve tablo blokları çıkarır
-        async function extractStructuredPdfLayout(file) {
+        function colIndexToLetter(colIdx) {
+            let letter = '';
+            let temp = colIdx + 1;
+            while (temp > 0) {
+                let rem = (temp - 1) % 26;
+                letter = String.fromCharCode(65 + rem) + letter;
+                temp = Math.floor((temp - rem - 1) / 26);
+            }
+            return letter;
+        }
+
+        function rgbToHex6(r, g, b) {
+            const toHex = (v) => Math.min(255, Math.max(0, Math.round(v))).toString(16).padStart(2, '0').toUpperCase();
+            return toHex(r) + toHex(g) + toHex(b);
+        }
+
+        function isDarkHexColor(hex6) {
+            if (!hex6 || hex6.length < 6) return false;
+            const r = parseInt(hex6.slice(0, 2), 16);
+            const g = parseInt(hex6.slice(2, 4), 16);
+            const b = parseInt(hex6.slice(4, 6), 16);
+            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            return lum < 135;
+        }
+
+        // PDF sayfasındaki arka plan dolgu dikdörtgenlerini ve tablo çizgilerini vektör komutlarından çıkarır
+        async function extractPageVisualGeometry(page, viewportHeight) {
+            const fills = [];
+            const hLines = [];
+            const vLines = [];
+
+            try {
+                const opList = await page.getOperatorList();
+                const OPS = pdfjsLib.OPS;
+                let curFillHex = 'FFFFFF';
+                let ctm = [1, 0, 0, 1, 0, 0];
+                const ctmStack = [];
+                let pathPoints = [];
+                let pathRects = [];
+
+                const applyCtm = (x, y) => ({
+                    x: ctm[0] * x + ctm[2] * y + ctm[4],
+                    y: viewportHeight - (ctm[1] * x + ctm[3] * y + ctm[5])
+                });
+
+                const multiplyCtm = (m1, m2) => [
+                    m1[0] * m2[0] + m1[2] * m2[1],
+                    m1[1] * m2[0] + m1[3] * m2[1],
+                    m1[0] * m2[2] + m1[2] * m2[3],
+                    m1[1] * m2[2] + m1[3] * m2[3],
+                    m1[0] * m2[4] + m1[2] * m2[5] + m1[4],
+                    m1[1] * m2[4] + m1[3] * m2[5] + m1[5]
+                ];
+
+                for (let i = 0; i < opList.fnArray.length; i++) {
+                    const fn = opList.fnArray[i];
+                    const args = opList.argsArray[i];
+
+                    if (fn === OPS.save) {
+                        ctmStack.push([...ctm]);
+                    } else if (fn === OPS.restore) {
+                        if (ctmStack.length) ctm = ctmStack.pop();
+                    } else if (fn === OPS.transform) {
+                        ctm = multiplyCtm(ctm, args);
+                    } else if (fn === OPS.setFillRGBColor) {
+                        const [r, g, b] = args;
+                        const scale = (r <= 1 && g <= 1 && b <= 1) ? 255 : 1;
+                        curFillHex = rgbToHex6(r * scale, g * scale, b * scale);
+                    } else if (fn === OPS.setFillGray) {
+                        const g = args[0] <= 1 ? args[0] * 255 : args[0];
+                        curFillHex = rgbToHex6(g, g, g);
+                    } else if (fn === OPS.setFillCMYKColor) {
+                        const [c, m, y, k] = args;
+                        const r = 255 * (1 - c) * (1 - k);
+                        const g = 255 * (1 - m) * (1 - k);
+                        const b = 255 * (1 - y) * (1 - k);
+                        curFillHex = rgbToHex6(r, g, b);
+                    } else if (fn === OPS.constructPath) {
+                        const subOps = args[0];
+                        const coords = args[1];
+                        let ptr = 0;
+                        for (let s = 0; s < subOps.length; s++) {
+                            const sop = subOps[s];
+                            if (sop === OPS.moveTo || sop === OPS.lineTo) {
+                                pathPoints.push(applyCtm(coords[ptr], coords[ptr + 1]));
+                                ptr += 2;
+                            } else if (sop === OPS.rectangle) {
+                                const p1 = applyCtm(coords[ptr], coords[ptr + 1]);
+                                const p2 = applyCtm(coords[ptr] + coords[ptr + 2], coords[ptr + 1] + coords[ptr + 3]);
+                                pathRects.push({
+                                    x1: Math.min(p1.x, p2.x),
+                                    y1: Math.min(p1.y, p2.y),
+                                    x2: Math.max(p1.x, p2.x),
+                                    y2: Math.max(p1.y, p2.y)
+                                });
+                                ptr += 4;
+                            } else if (sop === OPS.curveTo) {
+                                ptr += 6;
+                            } else if (sop === OPS.curveTo2 || sop === OPS.curveTo3) {
+                                ptr += 4;
+                            }
+                        }
+                    } else if (fn === OPS.fill || fn === OPS.eoFill || fn === OPS.fillStroke || fn === OPS.eoFillStroke) {
+                        pathRects.forEach(rc => {
+                            const w = rc.x2 - rc.x1;
+                            const h = rc.y2 - rc.y1;
+                            if (w > 6 && h > 4 && h < 200) {
+                                fills.push({ ...rc, hex: curFillHex });
+                            } else if (w > 20 && h <= 4) {
+                                hLines.push({ y: (rc.y1 + rc.y2) / 2, x1: rc.x1, x2: rc.x2 });
+                            } else if (h > 10 && w <= 4) {
+                                vLines.push({ x: (rc.x1 + rc.x2) / 2, y1: rc.y1, y2: rc.y2 });
+                            }
+                        });
+                        if (pathPoints.length >= 3) {
+                            const xs = pathPoints.map(p => p.x);
+                            const ys = pathPoints.map(p => p.y);
+                            const x1 = Math.min(...xs), x2 = Math.max(...xs);
+                            const y1 = Math.min(...ys), y2 = Math.max(...ys);
+                            if ((x2 - x1) > 10 && (y2 - y1) > 6 && (y2 - y1) < 200) {
+                                fills.push({ x1, y1, x2, y2, hex: curFillHex });
+                            }
+                        }
+                        pathRects = [];
+                        pathPoints = [];
+                    } else if (fn === OPS.stroke || fn === OPS.closeStroke) {
+                        pathRects.forEach(rc => {
+                            hLines.push({ y: rc.y1, x1: rc.x1, x2: rc.x2 });
+                            hLines.push({ y: rc.y2, x1: rc.x1, x2: rc.x2 });
+                            vLines.push({ x: rc.x1, y1: rc.y1, y2: rc.y2 });
+                            vLines.push({ x: rc.x2, y1: rc.y1, y2: rc.y2 });
+                        });
+                        for (let p = 1; p < pathPoints.length; p++) {
+                            const a = pathPoints[p - 1], b = pathPoints[p];
+                            if (Math.abs(a.y - b.y) < 2 && Math.abs(a.x - b.x) > 12) {
+                                hLines.push({ y: (a.y + b.y) / 2, x1: Math.min(a.x, b.x), x2: Math.max(a.x, b.x) });
+                            } else if (Math.abs(a.x - b.x) < 2 && Math.abs(a.y - b.y) > 8) {
+                                vLines.push({ x: (a.x + b.x) / 2, y1: Math.min(a.y, b.y), y2: Math.max(a.y, b.y) });
+                            }
+                        }
+                        pathRects = [];
+                        pathPoints = [];
+                    } else if (fn === OPS.endPath) {
+                        pathRects = [];
+                        pathPoints = [];
+                    }
+                }
+            } catch (e) {
+                console.warn('Geometri çıkarımı atlandı:', e);
+            }
+
+            return { fills, hLines, vLines };
+        }
+
+        // PDF sayfalarından X/Y koordinatlı satır, paragraf, başlık, tablo ve görsel tasarım bilgisini çıkarır
+        async function extractStructuredPdfLayout(file, includeVisualGeometry) {
             const arrayBuffer = await file.arrayBuffer();
             const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
             const structuredPages = [];
@@ -1613,6 +1772,7 @@
                 const page = await pdf.getPage(pageNum);
                 const viewport = page.getViewport({ scale: 1.0 });
                 const textContent = await page.getTextContent();
+                const geometry = includeVisualGeometry ? await extractPageVisualGeometry(page, viewport.height) : { fills: [], hLines: [], vLines: [] };
 
                 const items = textContent.items
                     .filter(it => it.str && it.str.trim().length > 0)
@@ -1622,20 +1782,18 @@
                         return {
                             str: it.str,
                             x: tx[4],
-                            y: viewport.height - tx[5], // Üstten aşağıya koordinat
-                            width: it.width || (it.str.length * fontSize * 0.5),
+                            y: viewport.height - tx[5],
+                            width: it.width || (it.str.length * fontSize * 0.52),
                             fontSize: fontSize,
                             isBold: (it.fontName || '').toLowerCase().includes('bold')
                         };
                     });
 
-                // Y koordinatına göre yukarıdan aşağıya, aynı satırdakileri soldan sağa sırala
                 items.sort((a, b) => {
                     if (Math.abs(a.y - b.y) <= 4.5) return a.x - b.x;
                     return a.y - b.y;
                 });
 
-                // Satırlara grupla
                 const rows = [];
                 items.forEach(item => {
                     let matchedRow = rows.find(r => Math.abs(r.y - item.y) <= Math.max(4.5, item.fontSize * 0.35));
@@ -1649,7 +1807,6 @@
 
                 rows.sort((a, b) => a.y - b.y);
 
-                // Her satırdaki öğeleri sütun/hücre veya paragraf parçası olarak birleştir
                 const analyzedRows = rows.map(row => {
                     row.items.sort((a, b) => a.x - b.x);
                     const cells = [];
@@ -1660,8 +1817,7 @@
                             currentCell = { x: it.x, endX: it.x + it.width, text: it.str, fontSize: it.fontSize, isBold: it.isBold };
                         } else {
                             const gap = it.x - currentCell.endX;
-                            if (gap > Math.max(18, it.fontSize * 1.4)) {
-                                // Geniş boşluk -> Yeni tablo hücresi / sütunu
+                            if (gap > Math.max(15, it.fontSize * 1.25)) {
                                 cells.push(currentCell);
                                 currentCell = { x: it.x, endX: it.x + it.width, text: it.str, fontSize: it.fontSize, isBold: it.isBold };
                             } else {
@@ -1682,7 +1838,6 @@
                     };
                 });
 
-                // Ardışık çok sütunlu satırları tablo blokları olarak grupla
                 const blocks = [];
                 let tableBuffer = [];
 
@@ -1725,14 +1880,361 @@
                     width: viewport.width,
                     height: viewport.height,
                     blocks: blocks,
-                    rawRows: analyzedRows
+                    rawRows: analyzedRows,
+                    geometry: geometry
                 });
             }
 
             return structuredPages;
         }
 
-        // Gerçek OpenXML (.docx) dosyası inşa eder (Tablolar, Başlıklar, Sayfa Sonları ve Opsiyonel Sayfa Görüntüsü)
+        // Tam Tasarım Korumalı Gerçek OpenXML (.xlsx) Oluşturucu
+        // Hücre Birleştirme (Merge), Arka Plan Renkleri, Kenarlık Çizgileri, Kalınlık ve Hizalama Destekli
+        async function buildStyledExcelBlob(structuredPages, preserveFullDesign) {
+            const zip = new JSZip();
+
+            // Dinamik stil kayıt defteri (Dolgu rengi + yazı rengi + kalınlık + hizalama + kenarlık)
+            const fillsList = [
+                '<fill><patternFill patternType="none"/></fill>',
+                '<fill><patternFill patternType="gray125"/></fill>'
+            ];
+            const fillMap = new Map();
+            const getFillId = (hex6) => {
+                if (!preserveFullDesign || !hex6 || hex6 === 'FFFFFF') return 0;
+                if (fillMap.has(hex6)) return fillMap.get(hex6);
+                const id = fillsList.length;
+                fillsList.push('<fill><patternFill patternType="solid"><fgColor rgb="FF' + hex6 + '"/><bgColor indexed="64"/></patternFill></fill>');
+                fillMap.set(hex6, id);
+                return id;
+            };
+
+            const fontsList = [
+                '<font><sz val="10"/><color rgb="FF0F172A"/><name val="Calibri"/></font>'
+            ];
+            const fontMap = new Map();
+            const getFontId = (bold, fontSize, colorHex) => {
+                const sz = Math.min(18, Math.max(9, fontSize || 10));
+                const col = colorHex || '0F172A';
+                const key = (bold ? '1' : '0') + '_' + sz + '_' + col;
+                if (fontMap.has(key)) return fontMap.get(key);
+                const id = fontsList.length;
+                fontsList.push('<font>' + (bold ? '<b/>' : '') + '<sz val="' + sz + '"/><color rgb="FF' + col + '"/><name val="Calibri"/></font>');
+                fontMap.set(key, id);
+                return id;
+            };
+
+            const bordersList = [
+                '<border><left/><right/><top/><bottom/><diagonal/></border>',
+                '<border>' +
+                '<left style="thin"><color rgb="FF94A3B8"/></left>' +
+                '<right style="thin"><color rgb="FF94A3B8"/></right>' +
+                '<top style="thin"><color rgb="FF94A3B8"/></top>' +
+                '<bottom style="thin"><color rgb="FF94A3B8"/></bottom>' +
+                '<diagonal/></border>'
+            ];
+
+            const cellXfsList = [
+                '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+            ];
+            const xfMap = new Map();
+            const getStyleId = ({ fillHex, bold, fontSize, fontColorHex, alignH, hasBorder }) => {
+                const fId = getFillId(fillHex);
+                const fnId = getFontId(bold, fontSize, fontColorHex);
+                const bId = hasBorder ? 1 : 0;
+                const al = alignH || 'left';
+                const key = fId + '_' + fnId + '_' + bId + '_' + al;
+                if (xfMap.has(key)) return xfMap.get(key);
+                const id = cellXfsList.length;
+                cellXfsList.push(
+                    '<xf numFmtId="0" fontId="' + fnId + '" fillId="' + fId + '" borderId="' + bId + '" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">' +
+                    '<alignment horizontal="' + al + '" vertical="center" wrapText="1"/>' +
+                    '</xf>'
+                );
+                xfMap.set(key, id);
+                return id;
+            };
+
+            let workbookSheetsXml = '';
+            let workbookRelsXml = '';
+            let contentTypesSheetsXml = '';
+
+            for (let pIdx = 0; pIdx < structuredPages.length; pIdx++) {
+                const page = structuredPages[pIdx];
+                const sheetId = pIdx + 1;
+                const sheetName = 'Sayfa_' + sheetId;
+
+                workbookSheetsXml += '<sheet name="' + sheetName + '" sheetId="' + sheetId + '" r:id="rIdSheet' + sheetId + '"/>';
+                workbookRelsXml += '<Relationship Id="rIdSheet' + sheetId + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + sheetId + '.xml"/>';
+                contentTypesSheetsXml += '<Override PartName="/xl/worksheets/sheet' + sheetId + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';
+
+                // 1. Sayfadaki tüm hücrelerin ve dikey çizgilerin X koordinatlarından global sütun ızgarasını oluştur
+                const rawXEdges = [];
+                page.rawRows.forEach(r => {
+                    r.cells.forEach(c => {
+                        rawXEdges.push(c.x);
+                    });
+                });
+                if (page.geometry && page.geometry.vLines) {
+                    page.geometry.vLines.forEach(vl => rawXEdges.push(vl.x));
+                }
+
+                rawXEdges.sort((a, b) => a - b);
+                const colStarts = [];
+                rawXEdges.forEach(x => {
+                    if (colStarts.length === 0 || (x - colStarts[colStarts.length - 1]) > 22) {
+                        colStarts.push(x);
+                    }
+                });
+                if (colStarts.length === 0) colStarts.push(40);
+
+                // Sütun bitiş sınırlarını hesapla
+                const colBounds = colStarts.map((startX, idx) => {
+                    const endX = idx < colStarts.length - 1 ? colStarts[idx + 1] : Math.max(startX + 120, page.width - 30);
+                    return { startX, endX, maxChars: 12 };
+                });
+
+                const findStartCol = (x) => {
+                    let best = 0;
+                    let minDiff = Infinity;
+                    for (let c = 0; c < colBounds.length; c++) {
+                        const diff = Math.abs(colBounds[c].startX - x);
+                        if (diff < minDiff) {
+                            minDiff = diff;
+                            best = c;
+                        }
+                    }
+                    return best;
+                };
+
+                const findEndCol = (endX, startCol) => {
+                    let endCol = startCol;
+                    for (let c = startCol + 1; c < colBounds.length; c++) {
+                        // Eğer hücrenin metni veya arka plan dolgusu bir sonraki sütunun ortasını geçiyorsa birleştir
+                        const colMid = (colBounds[c].startX + colBounds[c].endX) / 2;
+                        if (endX > colMid) {
+                            endCol = c;
+                        } else {
+                            break;
+                        }
+                    }
+                    return endCol;
+                };
+
+                // Noktadaki PDF arka plan rengini bul
+                const getBgHexAt = (cx, cy) => {
+                    if (!preserveFullDesign || !page.geometry || !page.geometry.fills) return 'FFFFFF';
+                    let foundHex = 'FFFFFF';
+                    for (let f = 0; f < page.geometry.fills.length; f++) {
+                        const rc = page.geometry.fills[f];
+                        if (cx >= rc.x1 - 3 && cx <= rc.x2 + 3 && cy >= rc.y1 - 4 && cy <= rc.y2 + 4) {
+                            if (rc.hex !== 'FFFFFF') foundHex = rc.hex;
+                        }
+                    }
+                    return foundHex;
+                };
+
+                const mergeRefs = [];
+                let sheetRowsXml = '';
+
+                if (page.rawRows.length === 0) {
+                    sheetRowsXml = '<row r="1"><c r="A1" t="inlineStr"><is><t>(Boş Sayfa)</t></is></c></row>';
+                } else {
+                    page.rawRows.forEach((rowObj, rIdx) => {
+                        const excelRowNum = rIdx + 1;
+                        const rowHeight = Math.max(20, Math.round(rowObj.maxFont * 1.85));
+                        const rowCellMap = new Map(); // colIdx -> { value, isNum, styleId }
+
+                        // Satırın tablo satırı olup olmadığını belirle (birden fazla sütun veya çizgi/dolgu varlığı)
+                        const rowBgCenter = getBgHexAt(page.width / 2, rowObj.y - 3);
+                        const isTableRow = rowObj.cells.length >= 2 || rowBgCenter !== 'FFFFFF' || (page.geometry && page.geometry.hLines && page.geometry.hLines.some(hl => Math.abs(hl.y - rowObj.y) < 16));
+
+                        // Önce tablo satırıysa tüm sütunlara varsayılan tablo kenarlığı ve arka planı ata
+                        if (isTableRow) {
+                            for (let c = 0; c < colBounds.length; c++) {
+                                const midX = (colBounds[c].startX + colBounds[c].endX) / 2;
+                                const cellBg = getBgHexAt(midX, rowObj.y - 3);
+                                const fontCol = isDarkHexColor(cellBg) ? 'FFFFFF' : '0F172A';
+                                rowCellMap.set(c, {
+                                    value: '',
+                                    isNum: false,
+                                    styleId: getStyleId({
+                                        fillHex: cellBg,
+                                        bold: false,
+                                        fontSize: rowObj.maxFont,
+                                        fontColorHex: fontCol,
+                                        alignH: 'left',
+                                        hasBorder: true
+                                    })
+                                });
+                            }
+                        }
+
+                        // Hücre verilerini yerleştir ve geniş hücreleri birleştir (merge)
+                        let lastOccupiedCol = -1;
+                        rowObj.cells.forEach((cell, cIdx) => {
+                            let startCol = findStartCol(cell.x);
+                            if (startCol <= lastOccupiedCol) startCol = lastOccupiedCol + 1;
+                            if (startCol >= colBounds.length) return;
+
+                            // Geniş dolgu kutusu varsa bitiş X'i genişlet
+                            let effectiveEndX = cell.endX;
+                            if (preserveFullDesign && page.geometry && page.geometry.fills) {
+                                const matchingFill = page.geometry.fills.find(rc =>
+                                    rc.hex !== 'FFFFFF' &&
+                                    cell.x >= rc.x1 - 4 && cell.x <= rc.x2 &&
+                                    (rowObj.y - 3) >= rc.y1 - 4 && (rowObj.y - 3) <= rc.y2 + 4
+                                );
+                                if (matchingFill && matchingFill.x2 > effectiveEndX) {
+                                    effectiveEndX = matchingFill.x2 - 4;
+                                }
+                            }
+
+                            // Eğer satırda tek bir başlık metni varsa ve sayfa genişliğinin çoğunu kaplıyorsa tüm tablo sütunları boyunca birleştir
+                            let endCol = findEndCol(effectiveEndX, startCol);
+                            if (rowObj.cells.length === 1 && colBounds.length > 1 && (cell.isBold || rowObj.maxFont >= 13 || rowBgCenter !== 'FFFFFF')) {
+                                startCol = 0;
+                                endCol = colBounds.length - 1;
+                            }
+
+                            // Sonraki hücrenin üzerine taşmayı önle
+                            if (cIdx + 1 < rowObj.cells.length) {
+                                const nextStartCol = findStartCol(rowObj.cells[cIdx + 1].x);
+                                if (endCol >= nextStartCol) endCol = Math.max(startCol, nextStartCol - 1);
+                            }
+
+                            lastOccupiedCol = endCol;
+
+                            const rawStr = cell.text.trim();
+                            const cleanedNumStr = rawStr.replace(/\./g, '').replace(',', '.');
+                            const isNumeric = rawStr !== '' && /^[-+]?[\d.,]+$/.test(rawStr) && !isNaN(Number(cleanedNumStr));
+
+                            const cellBg = getBgHexAt(cell.x + 4, rowObj.y - 3);
+                            const fontCol = isDarkHexColor(cellBg) ? 'FFFFFF' : '0F172A';
+                            const alignH = (endCol > startCol && rowObj.cells.length === 1) ? 'center' : (isNumeric ? 'right' : 'left');
+
+                            const styleId = getStyleId({
+                                fillHex: cellBg,
+                                bold: cell.isBold || isDarkHexColor(cellBg),
+                                fontSize: cell.fontSize,
+                                fontColorHex: fontCol,
+                                alignH: alignH,
+                                hasBorder: isTableRow
+                            });
+
+                            rowCellMap.set(startCol, {
+                                value: isNumeric ? Number(cleanedNumStr) : rawStr,
+                                isNum: isNumeric,
+                                styleId: styleId
+                            });
+
+                            if (endCol === startCol) {
+                                colBounds[startCol].maxChars = Math.min(48, Math.max(colBounds[startCol].maxChars, rawStr.length + 4));
+                            }
+
+                            // Birleştirilmiş hücre aralığını kaydet ve alt hücrelere aynı stili uygula
+                            if (endCol > startCol) {
+                                const ref = colIndexToLetter(startCol) + excelRowNum + ':' + colIndexToLetter(endCol) + excelRowNum;
+                                mergeRefs.push(ref);
+                                for (let mc = startCol + 1; mc <= endCol; mc++) {
+                                    rowCellMap.set(mc, { value: '', isNum: false, styleId: styleId });
+                                }
+                            }
+                        });
+
+                        // Satır XML'ini sıralı sütunlarla yaz
+                        const sortedCols = Array.from(rowCellMap.keys()).sort((a, b) => a - b);
+                        if (sortedCols.length > 0) {
+                            sheetRowsXml += '<row r="' + excelRowNum + '" ht="' + rowHeight + '" customHeight="1">';
+                            sortedCols.forEach(cIdx => {
+                                const cellData = rowCellMap.get(cIdx);
+                                const cellRef = colIndexToLetter(cIdx) + excelRowNum;
+                                if (cellData.isNum) {
+                                    sheetRowsXml += '<c r="' + cellRef + '" s="' + cellData.styleId + '"><v>' + cellData.value + '</v></c>';
+                                } else if (cellData.value !== '') {
+                                    sheetRowsXml += '<c r="' + cellRef + '" s="' + cellData.styleId + '" t="inlineStr"><is><t xml:space="preserve">' + xmlEscape(cellData.value) + '</t></is></c>';
+                                } else {
+                                    sheetRowsXml += '<c r="' + cellRef + '" s="' + cellData.styleId + '"/>';
+                                }
+                            });
+                            sheetRowsXml += '</row>';
+                        }
+                    });
+                }
+
+                // Sütun genişlikleri XML'i
+                let colsXml = '<cols>';
+                colBounds.forEach((cb, idx) => {
+                    const widthVal = Math.max(12, Math.min(52, Math.max(cb.maxChars, Math.round((cb.endX - cb.startX) / 5.5))));
+                    colsXml += '<col min="' + (idx + 1) + '" max="' + (idx + 1) + '" width="' + widthVal + '" customWidth="1"/>';
+                });
+                colsXml += '</cols>';
+
+                // Hücre birleştirme XML'i
+                let mergeCellsXml = '';
+                if (mergeRefs.length > 0) {
+                    mergeCellsXml = '<mergeCells count="' + mergeRefs.length + '">' +
+                        mergeRefs.map(ref => '<mergeCell ref="' + ref + '"/>').join('') +
+                        '</mergeCells>';
+                }
+
+                zip.file('xl/worksheets/sheet' + sheetId + '.xml',
+                    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+                    colsXml +
+                    '<sheetData>' + sheetRowsXml + '</sheetData>' +
+                    mergeCellsXml +
+                    '</worksheet>'
+                );
+            }
+
+            zip.file('[Content_Types].xml',
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+                '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+                '<Default Extension="xml" ContentType="application/xml"/>' +
+                '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+                '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+                contentTypesSheetsXml +
+                '</Types>'
+            );
+
+            zip.file('_rels/.rels',
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+                '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+                '</Relationships>'
+            );
+
+            zip.file('xl/_rels/workbook.xml.rels',
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+                workbookRelsXml +
+                '<Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+                '</Relationships>'
+            );
+
+            zip.file('xl/workbook.xml',
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+                '<sheets>' + workbookSheetsXml + '</sheets>' +
+                '</workbook>'
+            );
+
+            zip.file('xl/styles.xml',
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+                '<fonts count="' + fontsList.length + '">' + fontsList.join('') + '</fonts>' +
+                '<fills count="' + fillsList.length + '">' + fillsList.join('') + '</fills>' +
+                '<borders count="' + bordersList.length + '">' + bordersList.join('') + '</borders>' +
+                '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+                '<cellXfs count="' + cellXfsList.length + '">' + cellXfsList.join('') + '</cellXfs>' +
+                '</styleSheet>'
+            );
+
+            return await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        }
+
+        // Gerçek OpenXML (.docx) dosyası inşa eder (Tablo Renkleri, Hücre Birleştirme & Mizanpaj Korumalı)
         async function buildRealDocxBlob(structuredPages, pageImages, hybridMode) {
             const zip = new JSZip();
 
@@ -1743,6 +2245,18 @@
             for (let pIdx = 0; pIdx < structuredPages.length; pIdx++) {
                 const page = structuredPages[pIdx];
 
+                const getBgHexAt = (cx, cy) => {
+                    if (!page.geometry || !page.geometry.fills) return 'FFFFFF';
+                    let foundHex = 'FFFFFF';
+                    for (let f = 0; f < page.geometry.fills.length; f++) {
+                        const rc = page.geometry.fills[f];
+                        if (cx >= rc.x1 - 3 && cx <= rc.x2 + 3 && cy >= rc.y1 - 4 && cy <= rc.y2 + 4) {
+                            if (rc.hex !== 'FFFFFF') foundHex = rc.hex;
+                        }
+                    }
+                    return foundHex;
+                };
+
                 if (hybridMode && pageImages && pageImages[pIdx]) {
                     const imgId = 'rIdImg' + (pIdx + 1);
                     const imgName = 'page_' + (pIdx + 1) + '.jpg';
@@ -1750,7 +2264,7 @@
                     zip.file('word/media/' + imgName, base64Data, { base64: true });
                     mediaRelsXml += '<Relationship Id="' + imgId + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/' + imgName + '"/>';
 
-                    const cx = 5400000; // ~15 cm genişlik (EMU)
+                    const cx = 5400000;
                     const aspect = (page.height || 842) / (page.width || 595);
                     const cy = Math.round(cx * aspect);
 
@@ -1767,7 +2281,231 @@
                         '</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
                 }
 
-                // Yapılandırılmış metin ve tablo bloklarını OOXML olarak yaz
+                // Tablo bloklarını arka plan renkleri ve sütun birleştirmeleriyle oluştur
+                let rowCursor = 0;
+                page.blocks.forEach(block => {
+                    if (block.type === 'table') {
+                        const maxCols = Math.max(...block.rows.map(r => r.length));
+                        const colWidthTwips = Math.floor(9400 / Math.max(1, maxCols));
+                        bodyXml += '<w:tbl><w:tblPr>' +
+                            '<w:tblW w:w="9400" w:type="dxa"/>' +
+                            '<w:tblBorders>' +
+                            '<w:top w:val="single" w:sz="4" w:space="0" w:color="94A3B8"/>' +
+                            '<w:bottom w:val="single" w:sz="4" w:space="0" w:color="94A3B8"/>' +
+                            '<w:left w:val="single" w:sz="4" w:space="0" w:color="94A3B8"/>' +
+                            '<w:right w:val="single" w:sz="4" w:space="0" w:color="94A3B8"/>' +
+                            '<w:insideH w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>' +
+                            '<w:insideV w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>' +
+                            '</w:tblBorders></w:tblPr>';
+
+                        block.rows.forEach((rowCells, rLocalIdx) => {
+                            const matchedRaw = page.rawRows.find(rr => rr.cells === rowCells);
+                            const rowY = matchedRaw ? matchedRaw.y : (100 + (rowCursor + rLocalIdx) * 20);
+                            bodyXml += '<w:tr>';
+
+                            if (rowCells.length === 1 && maxCols > 1) {
+                                const cell = rowCells[0];
+                                const bgHex = getBgHexAt(cell.x + 6, rowY - 3);
+                                const isDark = isDarkHexColor(bgHex);
+                                const shdXml = bgHex !== 'FFFFFF' ? '<w:shd w:val="clear" w:color="auto" w:fill="' + bgHex + '"/>' : '';
+                                const colorXml = isDark ? '<w:color w:val="FFFFFF"/>' : '<w:color w:val="0F172A"/>';
+                                const boldTag = (cell.isBold || isDark) ? '<w:b/>' : '';
+                                bodyXml += '<w:tc><w:tcPr><w:tcW w:w="' + (colWidthTwips * maxCols) + '" w:type="dxa"/><w:gridSpan w:val="' + maxCols + '"/>' + shdXml + '</w:tcPr>' +
+                                    '<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/>' + boldTag + colorXml + '<w:sz w:val="20"/></w:rPr>' +
+                                    '<w:t xml:space="preserve">' + xmlEscape(cell.text) + '</w:t></w:r></w:p></w:tc>';
+                            } else {
+                                for (let c = 0; c < maxCols; c++) {
+                                    const cell = rowCells[c];
+                                    const txt = cell ? xmlEscape(cell.text) : '';
+                                    const bgHex = cell ? getBgHexAt(cell.x + 4, rowY - 3) : 'FFFFFF';
+                                    const isDark = isDarkHexColor(bgHex);
+                                    const shdXml = bgHex !== 'FFFFFF' ? '<w:shd w:val="clear" w:color="auto" w:fill="' + bgHex + '"/>' : '';
+                                    const colorXml = isDark ? '<w:color w:val="FFFFFF"/>' : '<w:color w:val="0F172A"/>';
+                                    const boldTag = ((cell && cell.isBold) || isDark) ? '<w:b/>' : '';
+                                    bodyXml += '<w:tc><w:tcPr><w:tcW w:w="' + colWidthTwips + '" w:type="dxa"/>' + shdXml + '</w:tcPr>' +
+                                        '<w:p><w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/>' + boldTag + colorXml + '<w:sz w:val="20"/></w:rPr>' +
+                                        '<w:t xml:space="preserve">' + txt + '</w:t></w:r></w:p></w:tc>';
+                                }
+                            }
+                            bodyXml += '</w:tr>';
+                        });
+                        bodyXml += '</w:tbl><w:p/>';
+                        rowCursor += block.rows.length;
+                    } else {
+                        const szHalfPts = Math.min(48, Math.max(20, Math.round((block.fontSize || 11) * 2)));
+                        const boldTag = block.isBold ? '<w:b/>' : '';
+                        const colorTag = block.type === 'heading' ? '<w:color w:val="1E3A8A"/>' : '<w:color w:val="0F172A"/>';
+                        bodyXml += '<w:p><w:pPr><w:spacing w:before="' + (block.spaceBefore || 60) + '" w:after="80"/></w:pPr>' +
+                            '<w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/>' + boldTag + colorTag + '<w:sz w:val="' + szHalfPts + '"/></w:rPr>' +
+                            '<w:t xml:space="preserve">' + xmlEscape(block.text) + '</w:t></w:r></w:p>';
+                        rowCursor += 1;
+                    }
+                });
+
+                if (pIdx < structuredPages.length - 1) {
+                    bodyXml += '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+                }
+            }
+
+            if (hybridMode) {
+                contentTypesImages = '<Default Extension="jpg" ContentType="image/jpeg"/>';
+            }
+
+            zip.file('[Content_Types].xml',
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+                '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+                '<Default Extension="xml" ContentType="application/xml"/>' +
+                contentTypesImages +
+                '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+                '</Types>'
+            );
+
+            zip.file('_rels/.rels',
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+                '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+                '</Relationships>'
+            );
+
+            zip.file('word/_rels/document.xml.rels',
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+                mediaRelsXml +
+                '</Relationships>'
+            );
+
+            zip.file('word/document.xml',
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" ' +
+                'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ' +
+                'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">' +
+                '<w:body>' + bodyXml +
+                '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1000" w:right="1000" w:bottom="1000" w:left="1000"/></w:sectPr>' +
+                '</w:body></w:document>'
+            );
+
+            return await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+        }
+
+        // Gerçek OpenXML (.pptx) Sunum Dosyası Üretir (PDF Sayfa En-Boy Oranına Tam Uyumlu)
+        async function buildRealPptxBlob(pageImages) {
+            const zip = new JSZip();
+            const slideCount = pageImages.length;
+
+            // İlk sayfanın gerçek en-boy oranına göre EMU slayt boyutunu hesapla (esnemeyi önler)
+            const firstImg = pageImages[0];
+            const aspect = (firstImg && firstImg.height && firstImg.width) ? (firstImg.height / firstImg.width) : 0.75;
+            const slideCx = 9144000;
+            const slideCy = Math.round(slideCx * aspect);
+
+            let contentTypesOverrides = '';
+            let presentationRels = '';
+            let slideIdListXml = '';
+
+            for (let i = 0; i < slideCount; i++) {
+                const idx = i + 1;
+                const imgName = 'image' + idx + '.jpg';
+                const base64Data = pageImages[i].dataUrl.split(',')[1];
+                zip.file('ppt/media/' + imgName, base64Data, { base64: true });
+
+                contentTypesOverrides += '<Override PartName="/ppt/slides/slide' + idx + '.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>';
+                presentationRels += '<Relationship Id="rId' + idx + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide' + idx + '.xml"/>';
+                slideIdListXml += '<p:sldId id="' + (255 + idx) + '" r:id="rId' + idx + '"/>';
+
+                zip.file('ppt/slides/_rels/slide' + idx + '.xml.rels',
+                    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+                    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/' + imgName + '"/>' +
+                    '</Relationships>'
+                );
+
+                zip.file('ppt/slides/slide' + idx + '.xml',
+                    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                    '<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ' +
+                    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ' +
+                    'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">' +
+                    '<p:cSld><p:spTree>' +
+                    '<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>' +
+                    '<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>' +
+                    '<p:pic><p:nvPicPr><p:cNvPr id="2" name="Slayt ' + idx + '"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr>' +
+                    '<p:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>' +
+                    '<p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + slideCx + '" cy="' + slideCy + '"/></a:xfrm>' +
+                    '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>' +
+                    '</p:spTree></p:cSld></p:sld>'
+                );
+            }
+
+            zip.file('[Content_Types].xml',
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+                '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+                '<Default Extension="xml" ContentType="application/xml"/>' +
+                '<Default Extension="jpg" ContentType="image/jpeg"/>' +
+                '<Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>' +
+                contentTypesOverrides +
+                '</Types>'
+            );
+
+            zip.file('_rels/.rels',
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+                '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>' +
+                '</Relationships>'
+            );
+
+            zip.file('ppt/_rels/presentation.xml.rels',
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+                presentationRels +
+                '</Relationships>'
+            );
+
+            zip.file('ppt/presentation.xml',
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                '<p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ' +
+                'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ' +
+                'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">' +
+                '<p:sldIdLst>' + slideIdListXml + '</p:sldIdLst>' +
+                '<p:sldSz cx="' + slideCx + '" cy="' + slideCy + '"/>' +
+                '<p:notesSz cx="' + slideCy + '" cy="' + slideCx + '"/>' +
+                '</p:presentation>'
+            );
+
+            return await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' });
+        }
+
+        // PDF üzerine tam Türkçe karakter (ğ, ü, ş, ı, İ, ö, ç) destekli şeffaf metin/kaşe görseli üretir
+        async function createTurkishOverlayPng(text, options) {
+            const fontSize = options.fontSize || 28;
+            const color = options.color || '#1e40af';
+            const withBox = !!options.withBox;
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+
+            ctx.font = 'bold ' + fontSize + 'px Inter, Arial, sans-serif';
+            const metrics = ctx.measureText(text);
+            const padX = withBox ? 28 : 12;
+            const padY = withBox ? 18 : 10;
+
+            canvas.width = Math.max(120, Math.ceil(metrics.width + padX * 2));
+            canvas.height = Math.max(44, Math.ceil(fontSize * 1.45 + padY * 2));
+
+            if (withBox) {
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 4;
+                ctx.strokeRect(3, 3, canvas.width - 6, canvas.height - 6);
+            }
+
+            ctx.font = 'bold ' + fontSize + 'px Inter, Arial, sans-serif';
+            ctx.fillStyle = color;
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, padX, canvas.height / 2);
+
+            const pngBytes = await fetch(canvas.toDataURL('image/png')).then(r => r.arrayBuffer());
+            return { pngBytes, width: canvas.width / 2, height: canvas.height / 2 };
+        }
+
                 page.blocks.forEach(block => {
                     if (block.type === 'table') {
                         const maxCols = Math.max(...block.rows.map(r => r.length));
@@ -1852,7 +2590,7 @@
             return await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
         }
 
-        // Gerçek OpenXML (.pptx) Sunum Dosyası Üretir (Her PDF sayfası yüksek çözünürlüklü slayt olur)
+        // Gerçek OpenXML (.pptx) Sunum Dosyası Üretir
         async function buildRealPptxBlob(pageImages) {
             const zip = new JSZip();
             const slideCount = pageImages.length;
@@ -1933,10 +2671,9 @@
             return await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' });
         }
 
-        // Zengin HTML içeriğini Türkçe karakter ve tablo mizanpajını koruyarak yüksek çözünürlüklü A4 PDF'e dönüştürür
         async function renderRichHtmlToPdfBytes(htmlContent, isLandscape) {
             const container = document.createElement('div');
-            const pageW = isLandscape ? 1122 : 794; // 96 DPI A4 piksel karşılığı
+            const pageW = isLandscape ? 1122 : 794;
             const pageH = isLandscape ? 794 : 1122;
 
             container.style.position = 'fixed';
@@ -2190,23 +2927,44 @@
 
                     case 'pdf-ocr': {
                         const lang = document.getElementById('ocr-lang').value;
-                        updateProgress(25, 'OCR motoru başlatılıyor...');
-                        let imageUrl = '';
+                        updateProgress(20, 'OCR motoru başlatılıyor...');
+                        const imageUrls = [];
                         if (file.type === 'application/pdf') {
                             const imgs = await renderPdfToImages(file, 'image/png', 0.95, 2.0);
-                            imageUrl = imgs[0].dataUrl;
+                            imgs.forEach(im => imageUrls.push(im.dataUrl));
                         } else {
-                            imageUrl = await readFileAsDataURL(file);
+                            imageUrls.push(await readFileAsDataURL(file));
                         }
-                        updateProgress(45, 'Metin tanınıyor...');
                         const worker = await Tesseract.createWorker(lang);
-                        const ret = await worker.recognize(imageUrl);
+                        const pageTexts = [];
+                        for (let i = 0; i < imageUrls.length; i++) {
+                            updateProgress(30 + Math.round(((i + 1) / imageUrls.length) * 65), 'Sayfa ' + (i + 1) + ' / ' + imageUrls.length + ' okunuyor...');
+                            const ret = await worker.recognize(imageUrls[i]);
+                            const txt = (ret.data.text || '').trim();
+                            pageTexts.push((imageUrls.length > 1 ? '--- SAYFA ' + (i + 1) + ' ---\n' : '') + (txt || '(Metin algılanamadı)'));
+                        }
                         await worker.terminate();
 
-                        const extractedText = ret.data.text || 'Metin algılanamadı.';
+                        const extractedText = pageTexts.join('\n\n');
                         showTextPreview(extractedText);
                         const blob = new Blob([extractedText], { type: 'text/plain;charset=utf-8' });
-                        finishWithDownload(blob, file.name + '_OCR.txt', 'text/plain', 'Metin tanıma tamamlandı.');
+                        finishWithDownload(blob, file.name.replace(/\.[^/.]+$/, '') + '_OCR.txt', 'text/plain', imageUrls.length + ' sayfada metin tanıma tamamlandı.');
+                        break;
+                    }
+
+                    case 'pdf-to-word': {
+                        const modeEl = document.getElementById('word-convert-mode');
+                        const isHybrid = modeEl && modeEl.value === 'hybrid';
+                        updateProgress(30, 'PDF tablo renkleri, hücre birleştirmeleri ve başlıklar analiz ediliyor...');
+                        const structuredPages = await extractStructuredPdfLayout(file, true);
+                        let pageImages = null;
+                        if (isHybrid) {
+                            updateProgress(55, 'Sayfa görselleri oluşturuluyor...');
+                            pageImages = await renderPdfToImages(file, 'image/jpeg', 0.88, 1.5);
+                        }
+                        updateProgress(80, 'Tasarım korumalı Word (.docx) paketi oluşturuluyor...');
+                        const docxBlob = await buildRealDocxBlob(structuredPages, pageImages, isHybrid);
+                        finishWithDownload(docxBlob, file.name.replace(/\.pdf$/i, '') + '.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'Gerçek Word (.docx) belgesi tasarım korunarak oluşturuldu.');
                         break;
                     }
 
@@ -2214,7 +2972,7 @@
                         const modeEl = document.getElementById('word-convert-mode');
                         const isHybrid = modeEl && modeEl.value === 'hybrid';
                         updateProgress(30, 'PDF mizanpajı, başlıklar ve tablolar analiz ediliyor...');
-                        const structuredPages = await extractStructuredPdfLayout(file);
+                        const structuredPages = await extractStructuredPdfLayout(file, false);
                         let pageImages = null;
                         if (isHybrid) {
                             updateProgress(55, 'Sayfa görselleri oluşturuluyor...');
@@ -2227,27 +2985,13 @@
                     }
 
                     case 'pdf-to-excel': {
-                        updateProgress(35, 'PDF sütun ve tablo koordinatları analiz ediliyor...');
-                        const structuredPages = await extractStructuredPdfLayout(file);
-                        const wb = XLSX.utils.book_new();
-
-                        structuredPages.forEach((p, pIdx) => {
-                            const sheetRows = [];
-                            p.rawRows.forEach(r => {
-                                sheetRows.push(r.cells.map(c => {
-                                    const num = Number(c.text.replace(/\./g, '').replace(',', '.'));
-                                    return (!isNaN(num) && c.text.trim() !== '' && /^[\d.,-]+$/.test(c.text.trim())) ? num : c.text;
-                                }));
-                            });
-                            if (sheetRows.length === 0) sheetRows.push(['(Boş sayfa)']);
-                            const ws = XLSX.utils.aoa_to_sheet(sheetRows);
-                            ws['!cols'] = Array.from({ length: 12 }, () => ({ wch: 20 }));
-                            XLSX.utils.book_append_sheet(wb, ws, 'Sayfa_' + (pIdx + 1));
-                        });
-
-                        updateProgress(80, 'Excel çalışma kitabı oluşturuluyor...');
-                        const xlsxData = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-                        finishWithDownload(xlsxData, file.name.replace(/\.pdf$/i, '') + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', structuredPages.length + ' sayfalı gerçek Excel (.xlsx) dosyası hazır.');
+                        const modeEl = document.getElementById('excel-design-mode');
+                        const fullDesign = !modeEl || modeEl.value === 'full-design';
+                        updateProgress(30, 'Tablo dolgu renkleri, çizgiler ve sütun koordinatları okunuyor...');
+                        const structuredPages = await extractStructuredPdfLayout(file, fullDesign);
+                        updateProgress(75, 'Hücre birleştirme ve renk stilleriyle Excel (.xlsx) oluşturuluyor...');
+                        const xlsxBlob = await buildStyledExcelBlob(structuredPages, fullDesign);
+                        finishWithDownload(xlsxBlob, file.name.replace(/\.pdf$/i, '') + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', structuredPages.length + ' sayfalı tasarım korumalı Excel (.xlsx) dosyası hazır.');
                         break;
                     }
 
@@ -2354,22 +3098,23 @@
                         const opacity = parseFloat(document.getElementById('watermark-opacity').value);
                         const bytes = await file.arrayBuffer();
                         const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
-                        const font = await doc.embedFont(StandardFonts.HelveticaBold);
+                        const overlay = await createTurkishOverlayPng(text, { fontSize: 56, color: '#dc2626', withBox: false });
+                        const pngImg = await doc.embedPng(overlay.pngBytes);
 
                         doc.getPages().forEach(page => {
                             const { width, height } = page.getSize();
-                            page.drawText(normalizeTurkishForStdFont(text), {
-                                x: width * 0.15,
-                                y: height * 0.45,
-                                size: Math.min(width, height) * 0.08,
-                                font,
-                                color: rgb(0.85, 0.15, 0.15),
+                            const scale = Math.min(1.4, (width * 0.72) / overlay.width);
+                            page.drawImage(pngImg, {
+                                x: width * 0.16,
+                                y: height * 0.42,
+                                width: overlay.width * scale,
+                                height: overlay.height * scale,
                                 opacity,
-                                rotate: degrees(35)
+                                rotate: degrees(32)
                             });
                         });
                         const outBytes = await doc.save();
-                        finishWithDownload(outBytes, 'Filigranli_' + file.name, 'application/pdf', 'Filigran tüm sayfalara eklendi.');
+                        finishWithDownload(outBytes, 'Filigranli_' + file.name, 'application/pdf', 'Türkçe karakterli filigran tüm sayfalara eklendi.');
                         break;
                     }
 
@@ -2397,31 +3142,32 @@
                     case 'pdf-edit':
                     case 'pdf-annotate':
                     case 'pdf-sign-request': {
-                        const overlayText = document.getElementById('edit-overlay-text').value || 'Onaylandi / Not Eklendi';
+                        const overlayText = document.getElementById('edit-overlay-text').value || 'Onaylanmıştır / Not Eklendi';
                         const pos = document.getElementById('edit-overlay-pos').value;
                         const bytes = await file.arrayBuffer();
                         const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
-                        const font = await doc.embedFont(StandardFonts.HelveticaBold);
+                        const overlay = await createTurkishOverlayPng(overlayText, {
+                            fontSize: 26,
+                            color: '#1d4ed8',
+                            withBox: activeTool.id === 'pdf-sign-request'
+                        });
+                        const pngImg = await doc.embedPng(overlay.pngBytes);
 
                         doc.getPages().forEach(page => {
                             const { width, height } = page.getSize();
-                            let y = 40;
-                            if (pos === 'top') y = height - 45;
-                            if (pos === 'center') y = height / 2;
+                            let y = 36;
+                            if (pos === 'top') y = height - overlay.height - 32;
+                            if (pos === 'center') y = (height - overlay.height) / 2;
 
-                            if (activeTool.id === 'pdf-sign-request') {
-                                page.drawRectangle({ x: 40, y: y - 10, width: 240, height: 35, borderColor: rgb(0.1, 0.4, 0.8), borderWidth: 1.5 });
-                            }
-                            page.drawText(normalizeTurkishForStdFont(overlayText), {
-                                x: 50,
+                            page.drawImage(pngImg, {
+                                x: 45,
                                 y,
-                                size: 13,
-                                font,
-                                color: rgb(0.1, 0.3, 0.75)
+                                width: Math.min(width - 90, overlay.width),
+                                height: overlay.height
                             });
                         });
                         const outBytes = await doc.save();
-                        finishWithDownload(outBytes, 'Duzenlenmis_' + file.name, 'application/pdf', 'Metin/kaşe PDF üzerine işlendi.');
+                        finishWithDownload(outBytes, 'Duzenlenmis_' + file.name, 'application/pdf', 'Türkçe karakterli metin/kaşe PDF üzerine işlendi.');
                         break;
                     }
 
@@ -2529,19 +3275,15 @@
                                 finishWithDownload(await renderRichHtmlToPdfBytes(htmlBody, false), file.name.split('.')[0] + '.pdf', 'application/pdf', 'PDF\'e dönüştürüldü.');
                             }
                         } else if (target === 'docx') {
-                            const structuredPages = await extractStructuredPdfLayout(file);
+                            const structuredPages = await extractStructuredPdfLayout(file, false);
                             const docxBlob = await buildRealDocxBlob(structuredPages, null, false);
                             finishWithDownload(docxBlob, file.name.split('.')[0] + '.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'Word (.docx) belgesine dönüştürüldü.');
                         } else if (target === 'xlsx') {
-                            const structuredPages = await extractStructuredPdfLayout(file);
-                            const wb = XLSX.utils.book_new();
-                            structuredPages.forEach((p, idx) => {
-                                const ws = XLSX.utils.aoa_to_sheet(p.rawRows.map(r => r.cells.map(c => c.text)));
-                                XLSX.utils.book_append_sheet(wb, ws, 'Sayfa_' + (idx + 1));
-                            });
-                            finishWithDownload(XLSX.write(wb, { bookType: 'xlsx', type: 'array' }), file.name.split('.')[0] + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Excel (.xlsx) dosyasına dönüştürüldü.');
+                            const structuredPages = await extractStructuredPdfLayout(file, true);
+                            const xlsxBlob = await buildStyledExcelBlob(structuredPages, true);
+                            finishWithDownload(xlsxBlob, file.name.split('.')[0] + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Tasarım korumalı Excel (.xlsx) dosyasına dönüştürüldü.');
                         } else if (target === 'txt') {
-                            const structuredPages = await extractStructuredPdfLayout(file);
+                            const structuredPages = await extractStructuredPdfLayout(file, false);
                             const txt = structuredPages.map(p => p.rawRows.map(r => r.fullText).join('\n')).join('\n\n');
                             const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
                             finishWithDownload(blob, file.name.split('.')[0] + '.txt', 'text/plain', 'Metin dosyasına dönüştürüldü.');
@@ -2597,7 +3339,12 @@
                 canvas.height = viewport.height;
                 const ctx = canvas.getContext('2d');
                 await page.render({ canvasContext: ctx, viewport }).promise;
-                results.push({ pageNum: i, dataUrl: canvas.toDataURL(mimeType || 'image/jpeg', quality || 0.90) });
+                results.push({
+                    pageNum: i,
+                    width: viewport.width,
+                    height: viewport.height,
+                    dataUrl: canvas.toDataURL(mimeType || 'image/jpeg', quality || 0.90)
+                });
             }
             return results;
         }
